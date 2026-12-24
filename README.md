@@ -2,6 +2,13 @@
 
 A food ordering backend that AI assistants connect to over MCP (Model Context Protocol).
 
+## Live server
+
+- MCP endpoint: `https://twiggy-genie-980j.onrender.com/mcp`
+- Health check: https://twiggy-genie-980j.onrender.com/health
+
+It runs on Render, with Postgres on Supabase, both in Singapore. The server is on a free plan that sleeps when idle, so the first request can take about a minute.
+
 ## What works now
 
 | Endpoint | Auth | What it does |
@@ -53,6 +60,8 @@ npx -y @modelcontextprotocol/inspector@2.20.0 --cli --transport http \
   --header "Authorization: Bearer YOUR_TOKEN" \
   --method tools/list --format json
 ```
+
+For the live server, use `https://twiggy-genie-980j.onrender.com/mcp` as the server URL.
 
 ## Run the tests
 
