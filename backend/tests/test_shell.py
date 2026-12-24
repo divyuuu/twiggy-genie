@@ -1,4 +1,6 @@
 import asyncio
+import http.client
+import json
 
 import httpx2
 import pytest
@@ -58,6 +60,15 @@ def test_health_reports_a_dead_database_without_leaking_details(base_url, monkey
 )
 def test_mcp_rejects_bad_tokens(base_url, headers):
     assert post_mcp(base_url, headers).status_code == 401
+
+
+def test_mcp_rejects_an_empty_token_with_trailing_space(base_url):
+    # httpx2 refuses to send this header, so use the standard library client.
+    connection = http.client.HTTPConnection(base_url.removeprefix("http://"), timeout=10)
+    headers = ACCEPT | {"Authorization": "Bearer ", "Content-Type": "application/json"}
+    connection.request("POST", "/mcp", json.dumps(INITIALIZE), headers)
+    assert connection.getresponse().status == 401
+    connection.close()
 
 
 def test_mcp_path_is_served_without_a_redirect(base_url):

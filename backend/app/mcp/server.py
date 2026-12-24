@@ -10,7 +10,7 @@ from app.core.config import settings
 
 
 class DevTokenVerifier(TokenVerifier):
-    """Phase 0 placeholder: one shared token. Phase 1 replaces it with per-user JWTs."""
+    """Accepts one shared token from the environment. It does not identify a user."""
 
     async def verify_token(self, token: str) -> AccessToken | None:
         # Compare bytes: compare_digest raises on non-ASCII strings.
