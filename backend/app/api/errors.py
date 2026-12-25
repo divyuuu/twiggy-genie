@@ -2,7 +2,7 @@ from fastapi import FastAPI, Request
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 
-from app.core.errors import AppError
+from app.core.errors import AppError, invalid_input
 
 # Every other code is a 422.
 STATUS = {
@@ -22,21 +22,15 @@ STATUS = {
 
 
 async def handle_app_error(request: Request, error: AppError) -> JSONResponse:
-    body = {"code": error.code, "message": error.message, "hint": error.hint}
-    if error.details:
-        body["details"] = error.details
-    return JSONResponse({"error": body}, status_code=STATUS.get(error.code, 422))
+    return JSONResponse(error.as_dict(), status_code=STATUS.get(error.code, 422))
 
 
 async def handle_validation_error(
     request: Request, error: RequestValidationError
 ) -> JSONResponse:
-    # FastAPI's default reply repeats the input, which could be a password.
-    problems = [
-        f"{'.'.join(str(part) for part in e['loc'][1:]) or 'request'}: {e['msg']}"
-        for e in error.errors()
-    ]
-    return await handle_app_error(request, AppError("INVALID_INPUT", "; ".join(problems)))
+    # The first part of loc only says "body" or "query".
+    problems = [(e["loc"][1:], e["msg"]) for e in error.errors()]
+    return await handle_app_error(request, invalid_input(problems))
 
 
 def add_error_handlers(app: FastAPI) -> None:

@@ -11,21 +11,81 @@ It runs on Render, with Postgres on Supabase, both in Singapore. The server is o
 
 ## What works now
 
+The server has 120 restaurants and 3,000 dishes, from the dataset in `data/`. An AI assistant can search, fill a cart, and preview, place, track and cancel an order over MCP. A REST API does the same, and also has accounts and profiles. Both use the same user tokens, the same cart and the same safety rules.
+
+## Use it from an AI assistant (MCP)
+
+The endpoint is `/mcp`, over stateless Streamable HTTP. Every request needs `Authorization: Bearer USER_TOKEN`.
+
+### Get a token
+
+```bash
+curl -X POST https://twiggy-genie-980j.onrender.com/api/eval/token \
+  -H "Content-Type: application/json" \
+  -d '{"diet": "veg", "allergens": ["peanut"], "city": "Bengaluru", "budget": 500}'
+```
+
+This creates a fresh test user and returns `{"token": "..."}`. A token from signing up or logging in works too, once that user has saved a profile.
+
+- `diet` is `veg`, `jain`, `eggetarian` or `nonveg`. The other fields are optional.
+- Common spellings work, such as `non-veg`, `Bangalore`, `milk` and `prawns`. "Nuts" blocks both peanuts and tree nuts.
+- An allergen the data does not track, such as fish or sesame, is an error. It is never ignored.
+
+### Tools
+
+| Tool | Inputs | What it does |
+|---|---|---|
+| `search_restaurants` | `query`, `cuisine`, `veg_only`, `max_price`, `min_rating`, `max_eta_minutes`, `min_spice`, `max_spice`, `exclude_allergens`, `limit` | Finds dishes this user can order, and remembers `exclude_allergens` |
+| `get_menu` | `restaurant_id` | Every dish, with `orderable` and `blocked_reasons` |
+| `add_to_cart` | `dish_id`, `quantity`, `exclude_allergens`, `replace_cart` | Adds a dish, and remembers `exclude_allergens` |
+| `update_cart_item` | `dish_id`, `quantity`, `replace_with_dish_id` | Sets a quantity (0 removes the dish) or swaps a dish |
+| `view_cart` | None | Dishes, prices, total, delivery time and remembered allergens |
+| `preview_order` | `max_total` | Checks the cart and returns a `confirmation_id` |
+| `place_order` | `confirmation_id`, `approve_over_budget`, `approve_high_value` | Places the previewed order |
+| `track_order` | `order_id` | Status, dishes, total and address |
+| `cancel_order` | `order_id` | Cancels, before the restaurant starts preparing |
+
+- The user comes from the token and the address from their profile. No tool accepts either one.
+- An unknown argument is an error, so a misspelt `exclude_allergens` cannot lose an allergy.
+- A failed call has `isError: true`. Its text is `{"error": {"code": "...", "message": "...", "hint": "..."}}`, sometimes with `details`. REST uses the same format.
+- A missing, wrong or expired token gets a 401. A request for a hostname that is not allowed gets a 421.
+
+### MCP Inspector
+
+```bash
+npx -y @modelcontextprotocol/inspector@2.20.0 --cli --transport http \
+  --server-url https://twiggy-genie-980j.onrender.com/mcp \
+  --header "Authorization: Bearer USER_TOKEN" \
+  --method tools/list --format json
+```
+
+To call a tool, use `--method tools/call --tool-name search_restaurants --tool-arg query=dosa`.
+
+### Clients that start a local command, such as Claude Desktop
+
+[mcp-remote](https://github.com/punkpeye/mcp-remote), a third-party tool, connects them to a remote server. It needs Node.js. On Windows, the Claude Desktop config file is `%APPDATA%\Claude\claude_desktop_config.json`.
+
+```json
+{
+  "mcpServers": {
+    "twiggy-genie": {
+      "command": "npx",
+      "args": [
+        "-y", "mcp-remote", "https://twiggy-genie-980j.onrender.com/mcp",
+        "--transport", "http-only", "--no-oauth",
+        "--header", "Authorization:${AUTH_HEADER}"
+      ],
+      "env": { "AUTH_HEADER": "Bearer USER_TOKEN" }
+    }
+  }
+}
+```
+
+## REST API
+
 | Endpoint | Auth | What it does |
 |---|---|---|
 | `GET /health` | None | Runs a real database query. Returns 200, or 503 if the database is unreachable |
-| `/mcp` | `Authorization: Bearer <token>` | MCP server over stateless Streamable HTTP |
-
-The MCP server has one tool, `ping`, which replies with the message it was sent. It is there to check the connection and the token.
-
-- A missing or wrong token gets a 401.
-- A request for a hostname that is not allowed gets a 421.
-- The MCP token is one shared secret set on the server. It does not identify a user, and the user tokens below do not work on `/mcp`.
-
-The REST API has accounts, profiles, restaurant search, menus, carts and orders. It uses the dataset in `data/`: 120 restaurants and 3,000 dishes. It runs on the live server at `https://twiggy-genie-980j.onrender.com`.
-
-| Endpoint | Auth | What it does |
-|---|---|---|
 | `POST /api/auth/signup`, `POST /api/auth/login` | None | Take an email and password, return `{"token": "..."}` |
 | `POST /api/eval/token` | None | Creates a fresh test user with a ready profile, returns `{"token": "..."}` |
 | `GET /api/profile`, `PUT /api/profile` | User token | Diet, allergens, budget and address |
@@ -40,34 +100,24 @@ The REST API has accounts, profiles, restaurant search, menus, carts and orders.
 | `GET /api/orders/{id}` | User token | Status, dishes, total and address |
 | `POST /api/orders/{id}/cancel` | User token | Cancel, before the restaurant starts preparing |
 
-Errors look like `{"error": {"code": "...", "message": "...", "hint": "..."}}`. Some also have `details`, such as an order id. Interactive API docs are at `/docs`.
+Interactive API docs are at `/docs`.
 
-### Get a test token and search
+### Search
 
 ```bash
-curl -X POST http://localhost:8000/api/eval/token \
-  -H "Content-Type: application/json" \
-  -d '{"diet": "veg", "allergens": ["peanut"], "city": "Bengaluru", "budget": 500}'
-
 curl "http://localhost:8000/api/restaurants?max_price=300&min_spice=3" \
   -H "Authorization: Bearer USER_TOKEN"
 ```
-
-- `diet` is `veg`, `jain`, `eggetarian` or `nonveg`. The other fields are optional.
-- Common spellings work, such as `non-veg`, `Bangalore`, `milk` and `prawns`. "Nuts" blocks both peanuts and tree nuts.
-- An allergen the data does not track, such as fish or sesame, is an error. It is never ignored.
-
-### Search
 
 Filters: `query`, `cuisine`, `veg_only`, `max_price`, `min_rating`, `max_eta_minutes`, `min_spice`, `max_spice`, `exclude_allergens` (repeatable) and `limit`. A misspelt filter is an error.
 
 Diet, allergens, city, closed restaurants and `veg_only` are never relaxed. When nothing matches, `no_results` says which filter is in the way and lists the closest safe dishes, each with the filters it misses.
 
-Restaurant descriptions in the dataset are untrusted, and some contain prompt injections. No endpoint returns them. Results have our own `about` line instead.
+Restaurant descriptions in the dataset are untrusted, and some contain prompt injections. No endpoint or tool returns them. Results have our own `about` line instead.
 
 ### Order
 
-Ordering takes two calls: a preview to show the user, then the order itself.
+Over REST and MCP, ordering takes two calls: a preview to show the user, then the order itself.
 
 ```bash
 curl -X POST http://localhost:8000/api/cart/items \
@@ -83,16 +133,28 @@ curl -X POST http://localhost:8000/api/orders \
   -d '{"confirmation_id": "ID_FROM_THE_PREVIEW"}'
 ```
 
+An order goes through `PLACED`, `ACCEPTED`, `PREPARING`, `OUT_FOR_DELIVERY` and `DELIVERED`. The status is worked out from the time the order was placed, so a restart does not affect it.
+
+## Safety rules
+
 The server assumes the calling AI can be careless or tricked, so it enforces these rules itself:
 
 - **Diet, allergens, closed restaurants and other cities** are checked when a dish is added or changed, at the preview, and again when the order is placed. Nothing can override them.
-- **Allergens the user mentions in chat** go in `exclude_allergens`. They are remembered even if that dish is refused, and then apply to every later call. Only the user can clear one, over REST. No MCP tool can.
+- **Allergens the user mentions in chat** go in `exclude_allergens`. They are remembered even if that dish is refused, and then apply to every later call. A search over MCP remembers them too. Only the user can clear one, over REST. No MCP tool can.
 - **A dish blocked by an allergen** returns `details.allergens`, which lists the `dish_id`, the `allergen` and its `source`: `chat` or `profile`.
 - **`max_total`** is a hard limit. Above it, there is no `confirmation_id`.
 - **A total above the profile budget, or above Rs 2000,** needs a second yes. The first call to place the order always returns `APPROVAL_REQUIRED`, even if it already sends `approve_over_budget` or `approve_high_value`.
 - **A `confirmation_id`** works once, for one user, for 10 minutes. It stops working if the cart, a price, the profile or the address changes, or if there is a newer preview. Simultaneous calls create one order.
 
-An order goes through `PLACED`, `ACCEPTED`, `PREPARING`, `OUT_FOR_DELIVERY` and `DELIVERED`. The status is worked out from the time the order was placed, so a restart does not affect it.
+### What the server cannot prevent
+
+It does not see the conversation, so some things depend on the AI:
+
+- **A false yes.** An AI can place an order, or send an approval, without asking the user. The tool descriptions tell it to ask.
+- **Something the AI leaves out,** such as an allergy it never passes on. `max_total` counts only for the preview it is sent with.
+- **An allergen in an invalid call.** A call refused with `INVALID_INPUT` saves nothing. The error tells the AI to send the whole call again.
+- **Several smaller orders,** each below the limits.
+- **Use of the token outside MCP.** The token also works over REST, which can change the profile. An assistant that can read the token could do the same.
 
 ### Delivery time
 
@@ -113,6 +175,8 @@ Address lookup data © [OpenStreetMap contributors](https://www.openstreetmap.or
 - The total is the sum of the dishes. There is no delivery fee or tax.
 - A cart holds dishes from one restaurant, and at most 50 of any dish.
 - Allergens mentioned in chat stay after a new cart or an order, until the user clears them.
+- Allergens passed to a search over MCP count as mentioned in chat. A search over REST changes nothing.
+- If a list has an allergen the data does not track, the call is refused, but the ones it does track are remembered.
 - Swapping to a dish that is already in the cart adds the two quantities together.
 - A confirmation lasts 10 minutes, and only the newest preview can be ordered.
 - Placing an order empties the cart.
@@ -136,8 +200,7 @@ Fill in `backend/.env`:
 | Variable | Value |
 |---|---|
 | `DATABASE_URL` | Postgres connection string. For Supabase, use the Session pooler string, which works over IPv4 |
-| `MCP_DEV_TOKEN` | At least 32 characters. Generate one with `python -c "import secrets; print(secrets.token_urlsafe(32))"` |
-| `JWT_SECRET` | Signs user tokens. At least 32 characters, different from `MCP_DEV_TOKEN` |
+| `JWT_SECRET` | Signs user tokens. At least 32 characters. Generate one with `python -c "import secrets; print(secrets.token_urlsafe(32))"` |
 | `NOMINATIM_URL` | Optional. Another address lookup server, or empty to turn lookups off |
 | `EXTRA_ALLOWED_HOSTS` | Optional. Extra comma-separated hostnames that may serve `/mcp` |
 
@@ -156,20 +219,9 @@ uvicorn app.main:app --port 8000
 
 Connections to a database on another machine always use TLS.
 
-## Connect with MCP Inspector
-
-```bash
-npx -y @modelcontextprotocol/inspector@2.20.0 --cli --transport http \
-  --server-url http://localhost:8000/mcp \
-  --header "Authorization: Bearer YOUR_TOKEN" \
-  --method tools/list --format json
-```
-
-For the live server, use `https://twiggy-genie-980j.onrender.com/mcp` as the server URL.
-
 ## Run the tests
 
-The tests start the real server and need a Postgres database on your own machine. They create tables, users and orders in it, so give them their own database. They never call Nominatim.
+The tests start the real server and need a Postgres database on your own machine. They create tables, users and orders in it, so give them their own database. They never call Nominatim. The MCP tests use the official MCP client over HTTP, and run the cart, order, search and menu tests again through the tools.
 
 ```bash
 createdb -h localhost -U postgres genie_test

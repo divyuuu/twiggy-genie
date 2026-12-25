@@ -11,10 +11,10 @@ from sqlalchemy import delete, insert, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.errors import AppError
-from app.guardrails.normalise import normalise_allergens
+from app.guardrails.normalise import normalise_allergens, tracked_allergens
 from app.guardrails.rules import blocked_reasons, require_orderable
 from app.models import Cart, CartItem, Dish, Profile, Restaurant
-from app.services.catalogue import Candidate, find
+from app.services.catalogue import Candidate, find, search_restaurants
 from app.services.profiles import lock_profile
 from app.services.schemas import (
     MAX_QUANTITY,
@@ -23,6 +23,8 @@ from app.services.schemas import (
     CartOut,
     Eta,
     RestaurantRef,
+    SearchFilters,
+    SearchResult,
     UpdateCartItem,
 )
 
@@ -165,6 +167,18 @@ async def view_cart(session: AsyncSession, profile: Profile) -> CartOut:
     return (await load_cart(session, profile)).describe()
 
 
+async def search_and_remember(
+    session: AsyncSession, profile: Profile, filters: SearchFilters
+) -> SearchResult:
+    """Search on behalf of an AI, and keep the allergens it searched without.
+
+    Otherwise an AI could search with "no peanuts" and later add a peanut dish without
+    mentioning the allergen again.
+    """
+    await _remember_allergens(session, profile, filters.exclude_allergens)
+    return await search_restaurants(session, profile, filters)
+
+
 async def add_to_cart(session: AsyncSession, profile: Profile, data: AddToCart) -> CartOut:
     await _remember_allergens(session, profile, data.exclude_allergens)
     await lock_profile(session, profile)
@@ -229,20 +243,21 @@ async def clear_chat_allergen(session: AsyncSession, profile: Profile, allergen:
 async def _remember_allergens(
     session: AsyncSession, profile: Profile, stated: list[str]
 ) -> None:
-    """Save allergens the user stated in chat, even if the dish is refused afterwards.
+    """Save allergens the user stated in chat, even if the call is refused afterwards.
 
     So a caller that leaves them out of its next call still cannot add an unsafe dish.
     """
-    allergens = normalise_allergens(stated)
-    if not allergens:
-        return
-    await lock_profile(session, profile)
-    cart = (await load_cart(session, profile)).cart
-    if not set(allergens) <= set(cart.extra_allergens):
-        cart.extra_allergens = sorted({*cart.extra_allergens, *allergens})
-        cart.version += 1
-        session.add(cart)
-    await session.commit()
+    allergens = tracked_allergens(stated)
+    if allergens:
+        await lock_profile(session, profile)
+        cart = (await load_cart(session, profile)).cart
+        if not set(allergens) <= set(cart.extra_allergens):
+            cart.extra_allergens = sorted({*cart.extra_allergens, *allergens})
+            cart.version += 1
+            session.add(cart)
+        await session.commit()
+    # Refuse a list with an allergen we do not track, but only once the others are safe.
+    normalise_allergens(stated)
 
 
 async def _orderable_dish(

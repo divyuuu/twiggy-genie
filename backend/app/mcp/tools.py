@@ -1,0 +1,157 @@
+"""The nine tools. Each only passes its arguments to a service. No safety rule lives here."""
+
+from collections.abc import Awaitable, Callable
+from dataclasses import dataclass
+from typing import Any
+
+from mcp.types import ToolAnnotations
+from pydantic import BaseModel
+from sqlalchemy.ext.asyncio import AsyncSession
+
+from app.models import Profile
+from app.services import carts, catalogue, orders
+from app.services.schemas import (
+    AddToCart,
+    CartOut,
+    Menu,
+    OrderingInput,
+    OrderOut,
+    PlaceOrder,
+    PreviewOrder,
+    PreviewOut,
+    SearchFilters,
+    SearchResult,
+    UpdateCartItem,
+)
+
+# Hints that clients may use to decide when to ask the user. They protect nothing.
+READS = ToolAnnotations(read_only_hint=True)
+ADDS = ToolAnnotations(read_only_hint=False, destructive_hint=False)
+CHANGES = ToolAnnotations(read_only_hint=False, destructive_hint=True)
+
+
+class NoInput(OrderingInput):
+    pass
+
+
+class RestaurantId(OrderingInput):
+    restaurant_id: str
+
+
+class OrderId(OrderingInput):
+    order_id: str
+
+
+# The other inputs are the models that REST uses. Over REST, this dish_id is in the URL.
+class UpdateCartItemById(UpdateCartItem):
+    dish_id: str
+
+
+@dataclass(frozen=True)
+class Tool:
+    name: str
+    description: str
+    annotations: ToolAnnotations
+    input: type[BaseModel]
+    output: type[BaseModel]
+    run: Callable[[AsyncSession, Profile, Any], Awaitable[BaseModel]]
+
+
+TOOLS = [
+    Tool(
+        "search_restaurants",
+        "Find dishes this user can order now, grouped by restaurant. Results already fit the "
+        "user's diet, allergens and city, and leave out closed restaurants. "
+        "Pass every allergen the user has mentioned as exclude_allergens. They are remembered for "
+        "all later calls and no tool can remove them, so never pass one the user did not mention. "
+        "max_price is for one dish, not for the whole order. "
+        "If nothing matches, no_results says which filter is in the way and lists the closest safe "
+        "dishes. Tell the user what each one misses, and never pretend it is what they asked for.",
+        ADDS,
+        SearchFilters,
+        SearchResult,
+        carts.search_and_remember,
+    ),
+    Tool(
+        "get_menu",
+        "Show every dish of one restaurant. Only dishes with orderable true can be added to the "
+        "cart. blocked_reasons says why this user cannot order the others.",
+        READS,
+        RestaurantId,
+        Menu,
+        lambda session, profile, data: catalogue.get_menu(session, profile, data.restaurant_id),
+    ),
+    Tool(
+        "add_to_cart",
+        "Add a dish to the cart by its dish_id. If the dish is already there, quantity is added to "
+        "it. Every time, pass every allergen the user has mentioned as exclude_allergens, even if "
+        "you think this dish is safe. They are remembered and no tool can remove them. "
+        "A cart holds one restaurant. After DIFFERENT_RESTAURANT, ask the user before you repeat "
+        "the call with replace_cart true, because that empties the cart first.",
+        CHANGES,
+        AddToCart,
+        CartOut,
+        carts.add_to_cart,
+    ),
+    Tool(
+        "update_cart_item",
+        "Change a dish that is already in the cart. quantity sets the new quantity, and 0 removes "
+        "the dish. replace_with_dish_id swaps it for another dish from the same restaurant and "
+        "keeps the quantity unless you send one. If a swap is refused, the original dish stays.",
+        CHANGES,
+        UpdateCartItemById,
+        CartOut,
+        lambda session, profile, data: carts.update_cart_item(
+            session, profile, data.dish_id, data
+        ),
+    ),
+    Tool(
+        "view_cart",
+        "Show the cart: dishes, prices, total, delivery time, and the allergens remembered from "
+        "chat (extra_allergens).",
+        READS,
+        NoInput,
+        CartOut,
+        lambda session, profile, data: carts.view_cart(session, profile),
+    ),
+    Tool(
+        "preview_order",
+        "Check the cart and get the confirmation_id that place_order needs. This does not place "
+        "the order. Always send max_total when the user states a limit, such as 'under 300'. "
+        "Then show the user the dishes, total, address and delivery time, and wait for their clear "
+        "yes. 'Yes, but make it two' is a change, not a yes: update the cart and preview again.",
+        ADDS,
+        PreviewOrder,
+        PreviewOut,
+        orders.preview_order,
+    ),
+    Tool(
+        "place_order",
+        "Place the order from the latest preview. Call this only after the user has seen that "
+        "preview and given a clear yes. "
+        "APPROVAL_REQUIRED means that nothing was ordered yet: tell the user the reason, ask the "
+        "user again, and wait for a second clear yes. Only then repeat the call with the approval "
+        "that the error names. Never set approve_over_budget or approve_high_value yourself.",
+        CHANGES,
+        PlaceOrder,
+        OrderOut,
+        orders.place_order,
+    ),
+    Tool(
+        "track_order",
+        "Show the status of an order, with its dishes, total and address.",
+        READS,
+        OrderId,
+        OrderOut,
+        lambda session, profile, data: orders.track_order(session, profile, data.order_id),
+    ),
+    Tool(
+        "cancel_order",
+        "Cancel an order, if the user asks for it. This works only until the restaurant starts "
+        "PREPARING.",
+        CHANGES,
+        OrderId,
+        OrderOut,
+        lambda session, profile, data: orders.cancel_order(session, profile, data.order_id),
+    ),
+]

@@ -31,3 +31,13 @@ Claude Code (Claude Opus 5.6) was used to:
 - **Show where a blocked allergen came from, and let the user clear one from chat.** This added 26 tests. Two of them check that no MCP tool can do the clearing.
 
 The double-order test holds two real requests inside Postgres at the same moment, because requests that only start together often miss each other.
+
+## MCP tools
+
+Claude Code (Claude Opus 5.6) was used to:
+
+- **Check the MCP Python SDK docs and its installed code.** The SDK's usual server class ignores unknown arguments, so a misspelt `exclude_allergens` would lose an allergy without an error. The docs do not mention this. The nine tools use the low-level server class instead, and check arguments with the same models as REST.
+- **Write the tests first.** The new tests call the running server through the official MCP client. The REST tests for carts, orders, search and menus also run again through the tools, so both ways in must behave the same.
+- **Find a gap in how allergies are remembered.** An AI could search without peanuts and later add a peanut dish. The author decided that a search over MCP should save its allergens, and that a list with one unknown allergen should still save the others.
+- **Check that the tests catch real mistakes.** It broke 30 rules one at a time in separate copies, and a test failed each time. Two of the first failures had an unrelated cause: the code already refuses to read a restaurant description. Those two were repeated with that protection removed as well, and the tests for leaked text caught both.
+- **Attack the server through a real client.** This led to two fixes and to the README section on what the server cannot prevent.

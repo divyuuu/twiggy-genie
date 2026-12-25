@@ -10,3 +10,19 @@ class AppError(Exception):
         self.message = message
         self.hint = hint
         self.details = details
+
+    def as_dict(self) -> dict:
+        """The one format every error has, over REST and MCP."""
+        error = {"code": self.code, "message": self.message, "hint": self.hint}
+        if self.details:
+            error["details"] = self.details
+        return {"error": error}
+
+
+def invalid_input(problems: list[tuple[tuple, str]], hint: str = "") -> AppError:
+    """Name each bad field and say what is wrong. Never repeat a value: it could be a password."""
+    lines = [
+        f"{'.'.join(str(part) for part in field) or 'request'}: {message}"
+        for field, message in problems
+    ]
+    return AppError("INVALID_INPUT", "; ".join(lines), hint)

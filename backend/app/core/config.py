@@ -8,8 +8,6 @@ class Settings(BaseSettings):
     model_config = SettingsConfigDict(env_file=".env", extra="ignore")
 
     database_url: str
-    # The one shared bearer token /mcp accepts.
-    mcp_dev_token: str = Field(min_length=32)
     # Set automatically by Render, for example "twiggy-genie.onrender.com".
     render_external_hostname: str = ""
     extra_allowed_hosts: str = ""

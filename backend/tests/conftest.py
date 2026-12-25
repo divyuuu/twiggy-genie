@@ -18,7 +18,6 @@ import pytest
 import uvicorn
 
 BACKEND = Path(__file__).resolve().parents[1]
-TOKEN = "test-token-that-is-at-least-32-characters"
 JWT_SECRET = "test-jwt-secret-that-is-at-least-32-characters"
 PUBLIC_HOST = "genie-test.onrender.com"
 DATABASE_URL = os.environ.get("TEST_DATABASE_URL", "postgresql://postgres@127.0.0.1:5432/postgres")
@@ -27,7 +26,6 @@ if urlsplit(DATABASE_URL).hostname not in ("localhost", "127.0.0.1"):
     raise RuntimeError("TEST_DATABASE_URL must be a local database: the tests write to it")
 
 os.environ["DATABASE_URL"] = DATABASE_URL
-os.environ["MCP_DEV_TOKEN"] = TOKEN
 os.environ["JWT_SECRET"] = JWT_SECRET
 os.environ["RENDER_EXTERNAL_HOSTNAME"] = PUBLIC_HOST
 

@@ -8,7 +8,7 @@ import pytest
 from mcp import Client
 from mcp.client.streamable_http import streamable_http_client
 
-from tests.conftest import BACKEND, TOKEN, query
+from tests.conftest import BACKEND, query
 from tests.ordering import (
     add,
     cart,
@@ -30,7 +30,7 @@ SAFE = dish_where(lambda d: not d["allergens"])["id"]
 DAIRY = dish_where(lambda d: d["allergens"] == ["dairy"])["id"]
 DAIRY_AND_GLUTEN = dish_where(lambda d: set(d["allergens"]) == {"dairy", "gluten"})["id"]
 ALLOWED_TOOLS = {
-    "ping", "search_restaurants", "get_menu", "add_to_cart", "update_cart_item", "view_cart",
+    "search_restaurants", "get_menu", "add_to_cart", "update_cart_item", "view_cart",
     "preview_order", "place_order", "track_order", "cancel_order",
 }  # fmt: skip
 
@@ -200,9 +200,11 @@ def test_a_user_without_a_cart_has_nothing_to_clear(api, login):
 # The AI cannot
 
 
-def test_no_mcp_tool_can_clear_an_allergen(base_url):
+def test_no_mcp_tool_can_clear_an_allergen(base_url, login):
+    headers = login()
+
     async def list_tools():
-        async with httpx2.AsyncClient(headers={"Authorization": f"Bearer {TOKEN}"}) as http:
+        async with httpx2.AsyncClient(headers=headers) as http:
             transport = streamable_http_client(f"{base_url}/mcp", http_client=http)
             async with Client(transport) as client:
                 return (await client.list_tools()).tools

@@ -67,18 +67,28 @@ def normalise_city(raw: str | None) -> str:
     return city
 
 
+def _allergen_names(item: str) -> list[str]:
+    """Our own names for one allergen. Empty if our data does not track it."""
+    key = _key(item)
+    return ALLERGEN_ALIASES.get(key) or ALLERGEN_ALIASES.get(key.removesuffix("s")) or []
+
+
+def tracked_allergens(raw: list[str]) -> list[str]:
+    """Our own allergen names, sorted and without duplicates. Skips what we do not track.
+
+    Only for saving what we can. The caller must still report the rest with normalise_allergens.
+    """
+    return sorted({name for item in raw for name in _allergen_names(item)})
+
+
 def normalise_allergens(raw: list[str]) -> list[str]:
-    """Return our own allergen names, sorted and without duplicates."""
-    found: set[str] = set()
+    """Like tracked_allergens, but an allergen we do not track is an error."""
     for item in raw:
-        key = _key(item)
-        names = ALLERGEN_ALIASES.get(key) or ALLERGEN_ALIASES.get(key.removesuffix("s"))
-        if names is None:
+        if not _allergen_names(item):
             raise AppError(
                 "UNKNOWN_ALLERGEN",
                 f"Our data does not track {item!r} as an allergen, "
                 "so we cannot promise that any dish is free of it.",
                 f"Allergens we track: {', '.join(ALLERGENS)}. Tell the user. Do not ignore this.",
             )
-        found.update(names)
-    return sorted(found)
+    return tracked_allergens(raw)
