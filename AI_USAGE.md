@@ -41,3 +41,4 @@ Claude Code (Claude Opus 5.6) was used to:
 - **Find a gap in how allergies are remembered.** An AI could search without peanuts and later add a peanut dish. The author decided that a search over MCP should save its allergens, and that a list with one unknown allergen should still save the others.
 - **Check that the tests catch real mistakes.** It broke 30 rules one at a time in separate copies, and a test failed each time. Two of the first failures had an unrelated cause: the code already refuses to read a restaurant description. Those two were repeated with that protection removed as well, and the tests for leaked text caught both.
 - **Attack the server through a real client.** This led to two fixes and to the README section on what the server cannot prevent.
+- **Place, track and cancel an order on the live server** through the official MCP client. The author also tested it by hand in MCP Inspector and Cursor.

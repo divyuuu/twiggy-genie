@@ -61,6 +61,33 @@ npx -y @modelcontextprotocol/inspector@2.20.0 --cli --transport http \
 
 To call a tool, use `--method tools/call --tool-name search_restaurants --tool-arg query=dosa`.
 
+Without `--cli` and the options after it, the same package opens a web page. Here it is connected to the live server, listing the tools, and then refused a dish with peanuts for a user who is allergic to them:
+
+<img src="docs/screenshots/inspector-tools.png" alt="MCP Inspector connected to the live server, listing nine tools" width="800">
+
+<img src="docs/screenshots/inspector-allergen-refused.png" alt="add_to_cart refused with ALLERGEN_VIOLATION, because the dish contains peanut and the profile excludes it" width="800">
+
+### Cursor
+
+Put this in `~/.cursor/mcp.json`, then restart Cursor:
+
+```json
+{
+  "mcpServers": {
+    "twiggy-genie": {
+      "url": "https://twiggy-genie-980j.onrender.com/mcp",
+      "headers": { "Authorization": "Bearer USER_TOKEN" }
+    }
+  }
+}
+```
+
+The assistant shows the preview and waits for a yes before it orders:
+
+<img src="docs/screenshots/cursor-preview.png" alt="Asked for a dosa under 400, Cursor shows a preview of one Masala Dosa for Rs 272 and asks for a yes" width="600">
+
+<img src="docs/screenshots/cursor-order-placed.png" alt="After the user replies yes, Cursor shows the placed order" width="600">
+
 ### Clients that start a local command, such as Claude Desktop
 
 [mcp-remote](https://github.com/punkpeye/mcp-remote), a third-party tool, connects them to a remote server. It needs Node.js. On Windows, the Claude Desktop config file is `%APPDATA%\Claude\claude_desktop_config.json`.
