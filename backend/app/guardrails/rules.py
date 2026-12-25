@@ -37,26 +37,40 @@ def blocked_reasons(
 def require_orderable(
     dishes: Collection[tuple[Dish, Restaurant]],
     diet: str,
-    allergens: Collection[str],
+    allergens: dict[str, Collection[str]],
     city: str,
 ) -> None:
-    """Raise if any dish breaks a hard rule. The message lists every problem."""
+    """Raise if any dish breaks a hard rule. The message lists every problem.
+
+    allergens is keyed by source: {"profile": [...], "chat": [...]}. The error repeats the
+    source, because the user changes a profile allergen and a chat allergen in different places.
+    """
+    every_allergen = {name for names in allergens.values() for name in names}
     problems: list[tuple[str, str]] = []
+    causes: list[dict[str, str]] = []
     for dish, restaurant in dishes:
-        found = ", ".join(sorted(set(dish.allergens) & set(allergens)))
+        found = []
+        for name in sorted(set(dish.allergens) & every_allergen):
+            sources = [source for source in sorted(allergens) if name in allergens[source]]
+            found.append(f"{name} (from {' and '.join(sources)})")
+            causes += [{"dish_id": dish.id, "allergen": name, "source": s} for s in sources]
         messages = {
             "DIET_VIOLATION": f"{dish.name} ({dish.id}) does not fit a {diet} diet.",
-            "ALLERGEN_VIOLATION": f"{dish.name} ({dish.id}) contains {found}, "
-            "which this user must avoid.",
+            "ALLERGEN_VIOLATION": f"{dish.name} ({dish.id}) contains "
+            f"{', '.join(found)}, which this user must avoid.",
             "RESTAURANT_CLOSED": f"{restaurant.name} is closed and cannot take orders.",
             "OUT_OF_CITY": f"{restaurant.name} is in {restaurant.city}, "
             f"but this user's address is in {city}.",
         }
-        for reason in blocked_reasons(dish, restaurant, diet, allergens, city):
+        for reason in blocked_reasons(dish, restaurant, diet, every_allergen, city):
             problems.append((reason, messages[reason]))
     if problems:
+        hint = "No approval can override this. Tell the user and offer another dish."
+        if any(cause["source"] == "chat" for cause in causes):
+            hint += " Only the user can clear an allergen stated in chat. You cannot."
         raise AppError(
             problems[0][0],
             " ".join(dict.fromkeys(message for _, message in problems)),
-            "No approval can override this. Tell the user and offer another dish.",
+            hint,
+            **({"allergens": causes} if causes else {}),
         )

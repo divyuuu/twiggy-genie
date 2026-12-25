@@ -26,7 +26,8 @@ Claude Code (Claude Opus 5.6) was used to:
 
 - **Write 162 tests before the code.** All of them failed first, and none was changed while the code was written.
 - **Write the cart, preview, order, tracking and cancel code, and the database migration**, to match those tests.
-- **Check that the tests catch real mistakes.** It broke 12 safety rules one at a time in a separate copy, such as removing the lock that stops double orders. At least one test failed each time.
+- **Check that the tests catch real mistakes.** It broke 16 safety rules one at a time in a separate copy, such as removing the lock that stops double orders. At least one test failed each time.
 - **Look for ways around the rules.** For example, an id from before the user said "under 300" could still have placed a bigger order. Now a new preview cancels the earlier ones, and a test covers it.
+- **Show where a blocked allergen came from, and let the user clear one from chat.** This added 26 tests. Two of them check that no MCP tool can do the clearing.
 
 The double-order test holds two real requests inside Postgres at the same moment, because requests that only start together often miss each other.

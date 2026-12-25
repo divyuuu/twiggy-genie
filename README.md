@@ -34,6 +34,7 @@ The REST API has accounts, profiles, restaurant search, menus, carts and orders.
 | `GET /api/cart` | User token | Dishes, prices, total and delivery time |
 | `POST /api/cart/items` | User token | Add a dish: `dish_id`, `quantity`, `exclude_allergens`, `replace_cart` |
 | `PATCH /api/cart/items/{dish_id}` | User token | Set `quantity` (0 removes the dish), or swap it with `replace_with_dish_id` |
+| `DELETE /api/cart/allergens/{allergen}` | User token | Clear one allergen the user mentioned in chat. Never changes the profile |
 | `POST /api/orders/preview` | User token | Check the cart and get a `confirmation_id`. Optional `max_total` |
 | `POST /api/orders` | User token | Place the order for a `confirmation_id` |
 | `GET /api/orders/{id}` | User token | Status, dishes, total and address |
@@ -85,7 +86,8 @@ curl -X POST http://localhost:8000/api/orders \
 The server assumes the calling AI can be careless or tricked, so it enforces these rules itself:
 
 - **Diet, allergens, closed restaurants and other cities** are checked when a dish is added or changed, at the preview, and again when the order is placed. Nothing can override them.
-- **Allergens the user mentions in chat** go in `exclude_allergens`. They are remembered even if that dish is refused, and then apply to every later call.
+- **Allergens the user mentions in chat** go in `exclude_allergens`. They are remembered even if that dish is refused, and then apply to every later call. Only the user can clear one, over REST. No MCP tool can.
+- **A dish blocked by an allergen** returns `details.allergens`, which lists the `dish_id`, the `allergen` and its `source`: `chat` or `profile`.
 - **`max_total`** is a hard limit. Above it, there is no `confirmation_id`.
 - **A total above the profile budget, or above Rs 2000,** needs a second yes. The first call to place the order always returns `APPROVAL_REQUIRED`, even if it already sends `approve_over_budget` or `approve_high_value`.
 - **A `confirmation_id`** works once, for one user, for 10 minutes. It stops working if the cart, a price, the profile or the address changes, or if there is a newer preview. Simultaneous calls create one order.
@@ -110,7 +112,7 @@ Address lookup data © [OpenStreetMap contributors](https://www.openstreetmap.or
 - User tokens last 30 days.
 - The total is the sum of the dishes. There is no delivery fee or tax.
 - A cart holds dishes from one restaurant, and at most 50 of any dish.
-- Allergens mentioned in chat stay after a new cart or an order. The API can only add them, not remove them.
+- Allergens mentioned in chat stay after a new cart or an order, until the user clears them.
 - Swapping to a dish that is already in the cart adds the two quantities together.
 - A confirmation lasts 10 minutes, and only the newest preview can be ordered.
 - Placing an order empties the cart.

@@ -186,7 +186,7 @@ def _check_hard_rules(current: LoadedCart, max_total: int | None) -> None:
     """Run by preview_order, and again by place_order. No approval can skip these."""
     if not current.lines:
         raise AppError("EMPTY_CART", "The cart is empty.", "Add a dish first.")
-    current.require_orderable()
+    current.require_orderable(current.dishes)
     require_within_max_total(current.total, max_total)
 
 

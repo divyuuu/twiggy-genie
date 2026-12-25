@@ -40,6 +40,10 @@ class LoadedCart:
         return {*self.profile.allergens, *self.cart.extra_allergens}
 
     @property
+    def allergens_by_source(self) -> dict[str, list[str]]:
+        return {"profile": self.profile.allergens, "chat": self.cart.extra_allergens}
+
+    @property
     def quantities(self) -> dict[str, int]:
         return {line.dish.id: quantity for line, quantity in self.lines}
 
@@ -63,9 +67,15 @@ class LoadedCart:
             is_approximate=self.profile.location_source == "city_centre",
         )
 
-    def require_orderable(self) -> None:
-        dishes = [(line.dish, line.restaurant) for line, _ in self.lines]
-        require_orderable(dishes, self.profile.diet, self.allergens, self.profile.city)
+    @property
+    def dishes(self) -> list[tuple[Dish, Restaurant]]:
+        return [(line.dish, line.restaurant) for line, _ in self.lines]
+
+    def require_orderable(self, dishes: list[tuple[Dish, Restaurant]]) -> None:
+        """The hard rules, for the dishes in the cart or for one about to be added."""
+        require_orderable(
+            dishes, self.profile.diet, self.allergens_by_source, self.profile.city
+        )
 
     def describe(self) -> CartOut:
         restaurant = self.lines[0][0].restaurant if self.lines else None
@@ -196,6 +206,26 @@ async def update_cart_item(
     return await view_cart(session, profile)
 
 
+async def clear_chat_allergen(session: AsyncSession, profile: Profile, allergen: str) -> CartOut:
+    """Forget one allergen the user stated in chat.
+
+    Only for the user's own click. No MCP tool may offer this, or a tricked AI could remove an
+    allergy. Profile allergens live in another table, so this cannot touch them.
+    """
+    await lock_profile(session, profile)
+    cart = (await load_cart(session, profile)).cart
+    if allergen not in cart.extra_allergens:
+        raise AppError(
+            "NOT_FOUND",
+            "This allergen is not on the list from chat.",
+            "An allergen in the profile can be changed only in the profile.",
+        )
+    cart.extra_allergens = [name for name in cart.extra_allergens if name != allergen]
+    cart.version += 1  # Any pending confirmation stops working.
+    await session.commit()
+    return await view_cart(session, profile)
+
+
 async def _remember_allergens(
     session: AsyncSession, profile: Profile, stated: list[str]
 ) -> None:
@@ -220,8 +250,7 @@ async def _orderable_dish(
 ) -> tuple[Dish, Restaurant]:
     dish = await find(session, Dish, dish_id)
     restaurant = await find(session, Restaurant, dish.restaurant_id)
-    profile = current.profile
-    require_orderable([(dish, restaurant)], profile.diet, current.allergens, profile.city)
+    current.require_orderable([(dish, restaurant)])
     return dish, restaurant
 
 
