@@ -10,7 +10,8 @@ def require_within_max_total(total: int, max_total: int | None) -> None:
         raise AppError(
             "OVER_MAX_TOTAL",
             f"The total is Rs {total}, above the user's limit of Rs {max_total}.",
-            "Tell the user, then change the cart or ask for a new limit.",
+            "Tell the user, then change the cart. This limit stays until an order is placed. "
+            "Send a different max_total only if the user gives you a new limit.",
             total=total,
             max_total=max_total,
         )

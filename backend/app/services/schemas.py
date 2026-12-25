@@ -233,6 +233,8 @@ class CartOut(BaseModel):
     items: list[CartItemOut]
     total: int
     extra_allergens: list[str]
+    # The price limit the user stated for this order. Later previews keep to it.
+    max_total: int | None
     eta: Eta | None
 
 
@@ -247,7 +249,6 @@ class PreviewOut(CartOut):
     confirmation_id: str
     expires_at: datetime
     address: AddressOut
-    max_total: int | None
     approvals_required: list[Literal["over_budget", "high_value"]]
 
 

@@ -230,7 +230,8 @@ def test_the_cart_shows_dataset_prices_total_and_eta(api, login):
 
 def test_a_new_user_has_an_empty_cart(api, login):
     assert cart(api, login()) == {
-        "restaurant": None, "items": [], "total": 0, "extra_allergens": [], "eta": None,
+        "restaurant": None, "items": [], "total": 0, "extra_allergens": [], "max_total": None,
+        "eta": None,
     }  # fmt: skip
 
 

@@ -110,6 +110,7 @@ class LoadedCart:
             items=items,
             total=self.total,
             extra_allergens=self.cart.extra_allergens,
+            max_total=self.cart.max_total,
             eta=self.eta,
         )
 

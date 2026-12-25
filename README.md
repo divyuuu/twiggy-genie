@@ -28,7 +28,7 @@ curl -X POST https://twiggy-genie-980j.onrender.com/api/eval/token \
 This creates a fresh test user and returns `{"token": "..."}`. A token from signing up or logging in works too, once that user has saved a profile.
 
 - `diet` is `veg`, `jain`, `eggetarian` or `nonveg`. The other fields are optional.
-- Common spellings work, such as `non-veg`, `Bangalore`, `milk` and `prawns`. "Nuts" blocks both peanuts and tree nuts.
+- Common spellings and everyday words work, such as `non-veg`, `Bangalore`, `prawns` and `cheese`. "Nuts" blocks both peanuts and tree nuts.
 - An allergen the data does not track, such as fish or sesame, is an error. It is never ignored.
 
 ### Tools
@@ -39,8 +39,8 @@ This creates a fresh test user and returns `{"token": "..."}`. A token from sign
 | `get_menu` | `restaurant_id` | Every dish, with `orderable` and `blocked_reasons` |
 | `add_to_cart` | `dish_id`, `quantity`, `exclude_allergens`, `replace_cart` | Adds a dish, and remembers `exclude_allergens` |
 | `update_cart_item` | `dish_id`, `quantity`, `replace_with_dish_id` | Sets a quantity (0 removes the dish) or swaps a dish |
-| `view_cart` | None | Dishes, prices, total, delivery time and remembered allergens |
-| `preview_order` | `max_total` | Checks the cart and returns a `confirmation_id` |
+| `view_cart` | None | Dishes, prices, total, delivery time, and the remembered allergens and price limit |
+| `preview_order` | `max_total` | Checks the cart, remembers `max_total`, and returns a `confirmation_id` |
 | `place_order` | `confirmation_id`, `approve_over_budget`, `approve_high_value` | Places the previewed order |
 | `track_order` | `order_id` | Status, dishes, total and address |
 | `cancel_order` | `order_id` | Cancels, before the restaurant starts preparing |
@@ -169,7 +169,7 @@ The server assumes the calling AI can be careless or tricked, so it enforces the
 - **Diet, allergens, closed restaurants and other cities** are checked when a dish is added or changed, at the preview, and again when the order is placed. Nothing can override them.
 - **Allergens the user mentions in chat** go in `exclude_allergens`. They are remembered even if that dish is refused, and then apply to every later call. A search over MCP remembers them too. Only the user can clear one, over REST. No MCP tool can.
 - **A dish blocked by an allergen** returns `details.allergens`, which lists the `dish_id`, the `allergen` and its `source`: `chat` or `profile`.
-- **`max_total`** is a hard limit. Above it, there is no `confirmation_id`.
+- **`max_total`** is a hard limit. Above it, there is no `confirmation_id`. It is remembered even if that preview is refused, and then applies to every later preview and to a new cart, until an order is placed or a new limit is sent.
 - **A total above the profile budget, or above Rs 2000,** needs a second yes. The first call to place the order always returns `APPROVAL_REQUIRED`, even if it already sends `approve_over_budget` or `approve_high_value`.
 - **A `confirmation_id`** works once, for one user, for 10 minutes. It stops working if the cart, a price, the profile or the address changes, or if there is a newer preview. Simultaneous calls create one order.
 
@@ -178,9 +178,9 @@ The server assumes the calling AI can be careless or tricked, so it enforces the
 It does not see the conversation, so some things depend on the AI:
 
 - **A false yes.** An AI can place an order, or send an approval, without asking the user. The tool descriptions tell it to ask.
-- **Something the AI leaves out,** such as an allergy it never passes on. `max_total` counts only for the preview it is sent with.
+- **Something the AI leaves out or makes up,** such as an allergy or a price limit it never passes on, or a higher limit that the user never gave.
 - **An allergen in an invalid call.** A call refused with `INVALID_INPUT` saves nothing. The error tells the AI to send the whole call again.
-- **Several smaller orders,** each below the limits.
+- **Several smaller orders,** each below the limits. A remembered `max_total` ends with the first order.
 - **Use of the token outside MCP.** The token also works over REST, which can change the profile. An assistant that can read the token could do the same.
 
 ### Delivery time
@@ -204,6 +204,8 @@ Address lookup data © [OpenStreetMap contributors](https://www.openstreetmap.or
 - Allergens mentioned in chat stay after a new cart or an order, until the user clears them.
 - Allergens passed to a search over MCP count as mentioned in chat. A search over REST changes nothing.
 - If a list has an allergen the data does not track, the call is refused, but the ones it does track are remembered.
+- An everyday word blocks the whole allergen it belongs to: `cashew` blocks all tree nuts, and `cheese` all dairy. Unclear words, such as `seafood` or `coconut`, are refused.
+- A price limit is for one order. `max_price` in search is a limit per dish, and is not remembered.
 - Swapping to a dish that is already in the cart adds the two quantities together.
 - A confirmation lasts 10 minutes, and only the newest preview can be ordered.
 - Placing an order empties the cart.

@@ -107,8 +107,8 @@ TOOLS = [
     ),
     Tool(
         "view_cart",
-        "Show the cart: dishes, prices, total, delivery time, and the allergens remembered from "
-        "chat (extra_allergens).",
+        "Show the cart: dishes, prices, total, delivery time, and what is remembered from chat: "
+        "allergens (extra_allergens) and the price limit (max_total).",
         READS,
         NoInput,
         CartOut,
@@ -118,6 +118,8 @@ TOOLS = [
         "preview_order",
         "Check the cart and get the confirmation_id that place_order needs. This does not place "
         "the order. Always send max_total when the user states a limit, such as 'under 300'. "
+        "The limit then also applies to later previews, until an order is placed. Send a different "
+        "one only if the user gives you a new limit. "
         "Then show the user the dishes, total, address and delivery time, and wait for their clear "
         "yes. 'Yes, but make it two' is a change, not a yes: update the cart and preview again.",
         ADDS,

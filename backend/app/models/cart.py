@@ -17,6 +17,8 @@ class Cart(Base):
     restaurant_id: Mapped[str | None] = mapped_column(ForeignKey("restaurants.id"))
     # Allergens stated in chat. An AI can only add to them. Only the user can clear one.
     extra_allergens: Mapped[list[str]] = mapped_column(ARRAY(Text))
+    # The price limit from the latest preview that stated one. An order ends it.
+    max_total: Mapped[int | None]
     # Goes up with every change, which makes earlier confirmations useless.
     version: Mapped[int]
 

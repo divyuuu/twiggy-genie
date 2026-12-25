@@ -62,7 +62,7 @@ async def use_every_tool(client, restaurant):
         return replies
     refused(await step("add_to_cart", dish_id=elsewhere), "DIFFERENT_RESTAURANT")
     refused(await step("preview_order", max_total=1), "OVER_MAX_TOTAL")
-    shown = ok(await step("preview_order"))
+    shown = ok(await step("preview_order", max_total=1_000_000))
     order = ok(await step("place_order", confirmation_id=shown["confirmation_id"]))
     refused(
         await step("place_order", confirmation_id=shown["confirmation_id"]), "CONFIRMATION_USED"

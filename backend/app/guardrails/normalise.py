@@ -27,19 +27,23 @@ CITY_ALIASES = {
 
 ALLERGENS = ("dairy", "egg", "gluten", "peanut", "shellfish", "soy", "tree_nut")
 
+# Everyday words for each allergen, without spaces and in the singular. Only words that always
+# mean this allergen. "Seafood" and "coconut" are not here: they include things we do not track.
+ALLERGEN_WORDS = {
+    "dairy": "butter buttermilk casein cheese cream curd dairy dairyproduct ghee lactose milk "
+    "milkproduct paneer whey yoghurt yogurt",
+    "egg": "egg eggwhite eggyolk",
+    "gluten": "atta barley gluten maida rava rye semolina sooji suji wheat",
+    "peanut": "groundnut peanut",
+    "shellfish": "clam crab lobster mussel oyster prawn shellfish shrimp",
+    "soy": "soy soya soyabean soybean tofu",
+    "tree_nut": "almond brazilnut cashew cashewnut hazelnut macadamia pecan pistachio treenut "
+    "walnut",
+}
 ALLERGEN_ALIASES = {
-    "groundnut": ["peanut"],
-    "milk": ["dairy"],
-    "lactose": ["dairy"],
-    "wheat": ["gluten"],
-    "soya": ["soy"],
-    "prawn": ["shellfish"],
-    "shrimp": ["shellfish"],
-    "crab": ["shellfish"],
-    "treenut": ["tree_nut"],
-    # "Nuts" could mean either kind, so block both.
-    "nut": ["peanut", "tree_nut"],
-} | {allergen: [allergen] for allergen in ALLERGENS if allergen != "tree_nut"}
+    word: [allergen] for allergen, words in ALLERGEN_WORDS.items() for word in words.split()
+}
+ALLERGEN_ALIASES["nut"] = ["peanut", "tree_nut"]  # Could mean either kind, so block both.
 
 
 def _key(text: str) -> str:

@@ -43,11 +43,12 @@ async def preview_order(
 ) -> PreviewOut:
     await lock_profile(session, profile)
     await _expire_earlier_previews(session, profile)
-    await session.commit()  # Kept even if this preview is refused below.
+    await _remember_limit(session, profile, data.max_total)
+    await session.commit()  # Both are kept even if this preview is refused below.
 
     await lock_profile(session, profile)
     current = await load_cart(session, profile)
-    _check_hard_rules(current, data.max_total)
+    _check_hard_rules(current, current.cart.max_total)
     confirmation = Confirmation(
         user_id=profile.user_id,
         cart_version=current.cart.version,
@@ -55,7 +56,7 @@ async def preview_order(
         items=_items(current),
         total=current.total,
         address=_address(profile),
-        max_total=data.max_total,
+        max_total=current.cart.max_total,
         approvals_required=approvals_for(current.total, profile.budget),
         expires_at=datetime.now(UTC) + timedelta(minutes=settings.confirmation_minutes),
     )
@@ -66,7 +67,6 @@ async def preview_order(
         confirmation_id=str(confirmation.id),
         expires_at=confirmation.expires_at,
         address=AddressOut(**confirmation.address),
-        max_total=confirmation.max_total,
         approvals_required=confirmation.approvals_required,
     )
 
@@ -120,6 +120,7 @@ async def place_order(session: AsyncSession, profile: Profile, data: PlaceOrder)
     session.add_all(OrderItem(order_id=order.id, **item) for item in confirmation.items)
     confirmation.used_at = now
     confirmation.order_id = order.id
+    current.cart.max_total = None  # The limit was for this order.
     await set_contents(session, current.cart, None, {})  # Empty, ready for the next order.
     await session.commit()
     return await _describe(session, order)
@@ -180,6 +181,17 @@ async def _expire_earlier_previews(session: AsyncSession, profile: Profile) -> N
         )
         .values(expires_at=now)
     )
+
+
+async def _remember_limit(session: AsyncSession, profile: Profile, stated: int | None) -> None:
+    """Keep the limit the user stated, so that a later preview cannot lose it.
+
+    Leaving it out keeps the old one. Only an order or a new limit ends it.
+    """
+    if stated is not None:
+        cart = (await load_cart(session, profile)).cart
+        cart.max_total = stated
+        session.add(cart)
 
 
 def _check_hard_rules(current: LoadedCart, max_total: int | None) -> None:
