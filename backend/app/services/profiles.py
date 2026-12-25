@@ -1,3 +1,4 @@
+from sqlalchemy import select
 from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -5,7 +6,7 @@ from app.core.cities import CITY_CENTRES
 from app.core.config import settings
 from app.core.errors import AppError
 from app.guardrails.normalise import normalise_allergens, normalise_city, normalise_diet
-from app.models import Profile, User
+from app.models import Cart, Profile, User
 from app.services.auth import create_token
 from app.services.eta import Point, distance_km
 from app.services.geocoding import geocode
@@ -24,6 +25,23 @@ async def get_profile(session: AsyncSession, user: User) -> Profile:
     return profile
 
 
+async def lock_profile(session: AsyncSession, profile: Profile) -> None:
+    """Make this user's requests wait for each other, and reload the profile.
+
+    Carts, previews, orders and saving a profile all lock this one row until they commit.
+    So nothing can change between a check and the order that relies on it.
+    """
+    await session.refresh(profile, with_for_update=True)
+
+
+async def effective_allergens(session: AsyncSession, profile: Profile) -> list[str]:
+    """The profile's allergens plus any the user stated in chat."""
+    stated = await session.scalar(
+        select(Cart.extra_allergens).where(Cart.user_id == profile.user_id)
+    )
+    return sorted({*profile.allergens, *(stated or [])})
+
+
 async def save_profile(session: AsyncSession, user: User, data: ProfileIn) -> Profile:
     values = {
         "diet": normalise_diet(data.diet),
@@ -39,7 +57,8 @@ async def save_profile(session: AsyncSession, user: User, data: ProfileIn) -> Pr
 
     (lat, lng), source = await _locate(user, old, values, data.coordinates)
     values |= {"lat": lat, "lng": lng, "location_source": source}
-    # One statement, so two first saves at the same time cannot collide.
+    # One statement, so two first saves at the same time cannot collide. It also takes the
+    # row lock that lock_profile takes.
     await session.execute(
         insert(Profile)
         .values(user_id=user.id, **values)

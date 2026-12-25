@@ -11,11 +11,20 @@ STATUS = {
     "NOT_FOUND": 404,
     "EMAIL_TAKEN": 409,
     "PROFILE_INCOMPLETE": 409,
+    "DIFFERENT_RESTAURANT": 409,
+    "APPROVAL_REQUIRED": 409,
+    "CONFIRMATION_INVALID": 409,
+    "CONFIRMATION_EXPIRED": 409,
+    "CONFIRMATION_USED": 409,
+    "CART_CHANGED": 409,
+    "CANNOT_CANCEL": 409,
 }
 
 
 async def handle_app_error(request: Request, error: AppError) -> JSONResponse:
     body = {"code": error.code, "message": error.message, "hint": error.hint}
+    if error.details:
+        body["details"] = error.details
     return JSONResponse({"error": body}, status_code=STATUS.get(error.code, 422))
 
 

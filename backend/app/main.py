@@ -7,7 +7,7 @@ from fastapi import FastAPI
 from fastapi.responses import JSONResponse
 from sqlalchemy import text
 
-from app.api import auth, profile, restaurants
+from app.api import auth, cart, orders, profile, restaurants
 from app.api.errors import add_error_handlers
 from app.core.db import engine
 from app.mcp.server import mcp, mcp_app
@@ -28,6 +28,8 @@ add_error_handlers(app)
 app.include_router(auth.router)
 app.include_router(profile.router)
 app.include_router(restaurants.router)
+app.include_router(cart.router)
+app.include_router(orders.router)
 
 
 @app.get("/health")

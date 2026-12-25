@@ -24,6 +24,12 @@ class Settings(BaseSettings):
     travel_speed_kmph: float = 25
     max_km_from_city_centre: float = 30
     token_lifetime_days: int = 30
+    confirmation_minutes: int = 10
+    # Demo timings: seconds after the order is placed.
+    accepted_after_seconds: int = 20
+    preparing_after_seconds: int = 60
+    out_for_delivery_after_seconds: int = 150
+    delivered_after_seconds: int = 300
 
     @property
     def public_url(self) -> str:

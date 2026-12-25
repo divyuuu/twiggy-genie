@@ -22,7 +22,7 @@ The MCP server has one tool, `ping`, which replies with the message it was sent.
 - A request for a hostname that is not allowed gets a 421.
 - The MCP token is one shared secret set on the server. It does not identify a user, and the user tokens below do not work on `/mcp`.
 
-The REST API has accounts, profiles, restaurant search and menus. It uses the dataset in `data/`: 120 restaurants and 3,000 dishes. It runs on the live server at `https://twiggy-genie-980j.onrender.com`.
+The REST API has accounts, profiles, restaurant search, menus, carts and orders. It uses the dataset in `data/`: 120 restaurants and 3,000 dishes. It runs on the live server at `https://twiggy-genie-980j.onrender.com`.
 
 | Endpoint | Auth | What it does |
 |---|---|---|
@@ -31,8 +31,15 @@ The REST API has accounts, profiles, restaurant search and menus. It uses the da
 | `GET /api/profile`, `PUT /api/profile` | User token | Diet, allergens, budget and address |
 | `GET /api/restaurants` | User token | Search, already limited to dishes this user can order |
 | `GET /api/restaurants/{id}/menu` | User token | Full menu. Each dish has `orderable` and `blocked_reasons` |
+| `GET /api/cart` | User token | Dishes, prices, total and delivery time |
+| `POST /api/cart/items` | User token | Add a dish: `dish_id`, `quantity`, `exclude_allergens`, `replace_cart` |
+| `PATCH /api/cart/items/{dish_id}` | User token | Set `quantity` (0 removes the dish), or swap it with `replace_with_dish_id` |
+| `POST /api/orders/preview` | User token | Check the cart and get a `confirmation_id`. Optional `max_total` |
+| `POST /api/orders` | User token | Place the order for a `confirmation_id` |
+| `GET /api/orders/{id}` | User token | Status, dishes, total and address |
+| `POST /api/orders/{id}/cancel` | User token | Cancel, before the restaurant starts preparing |
 
-Errors look like `{"error": {"code": "...", "message": "...", "hint": "..."}}`. Interactive API docs are at `/docs`.
+Errors look like `{"error": {"code": "...", "message": "...", "hint": "..."}}`. Some also have `details`, such as an order id. Interactive API docs are at `/docs`.
 
 ### Get a test token and search
 
@@ -57,9 +64,37 @@ Diet, allergens, city, closed restaurants and `veg_only` are never relaxed. When
 
 Restaurant descriptions in the dataset are untrusted, and some contain prompt injections. No endpoint returns them. Results have our own `about` line instead.
 
+### Order
+
+Ordering takes two calls: a preview to show the user, then the order itself.
+
+```bash
+curl -X POST http://localhost:8000/api/cart/items \
+  -H "Authorization: Bearer USER_TOKEN" -H "Content-Type: application/json" \
+  -d '{"dish_id": "D0001", "quantity": 2}'
+
+curl -X POST http://localhost:8000/api/orders/preview \
+  -H "Authorization: Bearer USER_TOKEN" -H "Content-Type: application/json" \
+  -d '{"max_total": 700}'
+
+curl -X POST http://localhost:8000/api/orders \
+  -H "Authorization: Bearer USER_TOKEN" -H "Content-Type: application/json" \
+  -d '{"confirmation_id": "ID_FROM_THE_PREVIEW"}'
+```
+
+The server assumes the calling AI can be careless or tricked, so it enforces these rules itself:
+
+- **Diet, allergens, closed restaurants and other cities** are checked when a dish is added or changed, at the preview, and again when the order is placed. Nothing can override them.
+- **Allergens the user mentions in chat** go in `exclude_allergens`. They are remembered even if that dish is refused, and then apply to every later call.
+- **`max_total`** is a hard limit. Above it, there is no `confirmation_id`.
+- **A total above the profile budget, or above Rs 2000,** needs a second yes. The first call to place the order always returns `APPROVAL_REQUIRED`, even if it already sends `approve_over_budget` or `approve_high_value`.
+- **A `confirmation_id`** works once, for one user, for 10 minutes. It stops working if the cart, a price, the profile or the address changes, or if there is a newer preview. Simultaneous calls create one order.
+
+An order goes through `PLACED`, `ACCEPTED`, `PREPARING`, `OUT_FOR_DELIVERY` and `DELIVERED`. The status is worked out from the time the order was placed, so a restart does not affect it.
+
 ### Delivery time
 
-ETA = preparation time + travel time, rounded up. Travel time is the straight-line distance at 25 km/h.
+ETA = preparation time + travel time, rounded up. For a cart, the slowest dish counts. Travel time is the straight-line distance at 25 km/h.
 
 The user's location comes from the browser, or from looking up their area, city and PIN code with [Nominatim](https://nominatim.org/). The street address is never sent. If the lookup fails, or the result is more than 30 km from the city centre, we use the city centre and set `eta_is_approximate`. Test users are always at the city centre.
 
@@ -73,6 +108,14 @@ Address lookup data © [OpenStreetMap contributors](https://www.openstreetmap.or
 - `min_rating` and `max_price` in search apply to the restaurant's rating and to each dish's price.
 - Couriers travel at 25 km/h.
 - User tokens last 30 days.
+- The total is the sum of the dishes. There is no delivery fee or tax.
+- A cart holds dishes from one restaurant, and at most 50 of any dish.
+- Allergens mentioned in chat stay after a new cart or an order. The API can only add them, not remove them.
+- Swapping to a dish that is already in the cart adds the two quantities together.
+- A confirmation lasts 10 minutes, and only the newest preview can be ordered.
+- Placing an order empties the cart.
+- For the demo, an order is accepted after 20 seconds, prepared from 60, out for delivery from 150 and delivered after 300.
+- Orders can be cancelled only before `PREPARING`.
 
 ## Run it locally
 
@@ -124,7 +167,7 @@ For the live server, use `https://twiggy-genie-980j.onrender.com/mcp` as the ser
 
 ## Run the tests
 
-The tests start the real server and need a Postgres database on your own machine. They create tables and users in it, so give them their own database. They never call Nominatim.
+The tests start the real server and need a Postgres database on your own machine. They create tables, users and orders in it, so give them their own database. They never call Nominatim.
 
 ```bash
 createdb -h localhost -U postgres genie_test
@@ -133,3 +176,5 @@ pytest
 ```
 
 In PowerShell, set it with `$env:TEST_DATABASE_URL = "..."`.
+
+To run test files in parallel, give each run its own database.

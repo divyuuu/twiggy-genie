@@ -2,6 +2,7 @@
 
 from collections.abc import Collection
 
+from app.core.errors import AppError
 from app.models import Dish, Restaurant
 
 
@@ -31,3 +32,31 @@ def blocked_reasons(
     if restaurant.city != city:
         reasons.append("OUT_OF_CITY")
     return reasons
+
+
+def require_orderable(
+    dishes: Collection[tuple[Dish, Restaurant]],
+    diet: str,
+    allergens: Collection[str],
+    city: str,
+) -> None:
+    """Raise if any dish breaks a hard rule. The message lists every problem."""
+    problems: list[tuple[str, str]] = []
+    for dish, restaurant in dishes:
+        found = ", ".join(sorted(set(dish.allergens) & set(allergens)))
+        messages = {
+            "DIET_VIOLATION": f"{dish.name} ({dish.id}) does not fit a {diet} diet.",
+            "ALLERGEN_VIOLATION": f"{dish.name} ({dish.id}) contains {found}, "
+            "which this user must avoid.",
+            "RESTAURANT_CLOSED": f"{restaurant.name} is closed and cannot take orders.",
+            "OUT_OF_CITY": f"{restaurant.name} is in {restaurant.city}, "
+            f"but this user's address is in {city}.",
+        }
+        for reason in blocked_reasons(dish, restaurant, diet, allergens, city):
+            problems.append((reason, messages[reason]))
+    if problems:
+        raise AppError(
+            problems[0][0],
+            " ".join(dict.fromkeys(message for _, message in problems)),
+            "No approval can override this. Tell the user and offer another dish.",
+        )

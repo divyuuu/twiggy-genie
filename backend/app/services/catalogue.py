@@ -13,6 +13,7 @@ from app.guardrails.normalise import normalise_allergens
 from app.guardrails.rules import blocked_reasons
 from app.models import Dish, Profile, Restaurant
 from app.services.eta import distance_km, eta_minutes, travel_minutes
+from app.services.profiles import effective_allergens
 from app.services.schemas import (
     Alternative,
     BlockedBy,
@@ -115,24 +116,31 @@ class Candidate:
         }
 
 
-async def get_menu(session: AsyncSession, profile: Profile, restaurant_id: str) -> Menu:
+async def find[T: (Restaurant, Dish)](session: AsyncSession, model: type[T], raw_id: str) -> T:
+    """Look up a dataset id such as R001 or D0001."""
+    row = None
     # Checking the shape first keeps odd input, such as a NUL character, out of the query.
-    restaurant = None
-    if re.fullmatch(r"[A-Za-z0-9]{1,20}", restaurant_id):
-        restaurant = await session.get(Restaurant, restaurant_id.upper())
-    if restaurant is None:
+    if re.fullmatch(r"[A-Za-z0-9]{1,20}", raw_id):
+        row = await session.get(model, raw_id.upper())
+    if row is None:
         raise AppError(
-            "NOT_FOUND", "There is no restaurant with this id.", "Use an id from a search result."
+            "NOT_FOUND",
+            f"There is no {model.__name__.lower()} with this id.",
+            "Use an id from a search result.",
         )
+    return row
+
+
+async def get_menu(session: AsyncSession, profile: Profile, restaurant_id: str) -> Menu:
+    restaurant = await find(session, Restaurant, restaurant_id)
+    allergens = await effective_allergens(session, profile)
     dishes = await session.scalars(
         select(Dish).where(Dish.restaurant_id == restaurant.id).order_by(Dish.id)
     )
     candidates = [Candidate(dish, restaurant, profile) for dish in dishes]
     menu_dishes = []
     for c in candidates:
-        reasons = blocked_reasons(
-            c.dish, restaurant, profile.diet, profile.allergens, profile.city
-        )
+        reasons = blocked_reasons(c.dish, restaurant, profile.diet, allergens, profile.city)
         menu_dishes.append(
             MenuDish(**c.dish_fields(), orderable=not reasons, blocked_reasons=reasons)
         )
@@ -151,7 +159,8 @@ async def search_restaurants(
     One city has 500 dishes, so we load them and filter in Python. That keeps a single copy
     of the safety rules, and lets us say which filter emptied the results.
     """
-    allergens = sorted({*profile.allergens, *normalise_allergens(filters.exclude_allergens)})
+    excluded = normalise_allergens(filters.exclude_allergens)
+    allergens = sorted({*await effective_allergens(session, profile), *excluded})
     tokens = words(filters.query)
     if filters.query.strip() and not tokens:
         raise AppError("INVALID_INPUT", "The query has no letters or digits.", "Use a dish name.")

@@ -1,5 +1,6 @@
 """Typed inputs and outputs of the services."""
 
+from datetime import datetime
 from typing import Annotated, Literal, Self
 
 from pydantic import BaseModel, ConfigDict, Field, StringConstraints, model_validator
@@ -16,6 +17,7 @@ Line = Annotated[
 Allergens = Annotated[list[str], Field(max_length=30)]
 Budget = Annotated[int, Field(ge=0, le=1_000_000)]
 Spice = Annotated[int, Field(ge=0, le=5)]
+MAX_QUANTITY = 50
 
 
 class EvalUserIn(BaseModel):
@@ -160,3 +162,105 @@ class Menu(BaseModel):
     restaurant: RestaurantOut
     eta_is_approximate: bool
     dishes: list[MenuDish]
+
+
+class OrderingInput(BaseModel):
+    # A misspelt field is an error. Ignoring it could drop an allergy or a price limit.
+    model_config = ConfigDict(extra="forbid")
+
+
+class AddToCart(OrderingInput):
+    dish_id: str
+    quantity: Annotated[int, Field(ge=1, le=MAX_QUANTITY)] = 1
+    exclude_allergens: Allergens = []
+    replace_cart: bool = False
+
+
+class UpdateCartItem(OrderingInput):
+    quantity: Annotated[int, Field(ge=0, le=MAX_QUANTITY)] | None = None
+    replace_with_dish_id: str | None = None
+
+    @model_validator(mode="after")
+    def asks_for_one_clear_change(self) -> Self:
+        if self.quantity is None and self.replace_with_dish_id is None:
+            raise ValueError("send quantity, replace_with_dish_id, or both")
+        if self.quantity == 0 and self.replace_with_dish_id is not None:
+            raise ValueError("a replacement needs a quantity of at least 1")
+        return self
+
+
+class PreviewOrder(OrderingInput):
+    max_total: Budget | None = None
+
+
+class PlaceOrder(OrderingInput):
+    confirmation_id: str
+    approve_over_budget: bool = False
+    approve_high_value: bool = False
+
+
+class RestaurantRef(BaseModel):
+    id: str
+    name: str
+
+
+class OrderItemOut(BaseModel):
+    dish_id: str
+    name: str
+    unit_price: int
+    quantity: int
+    line_total: int
+
+
+class CartItemOut(OrderItemOut):
+    veg_type: str
+    spice_level: int
+    allergens: list[str]
+    # Not empty when the profile or the restaurant changed after this dish was added.
+    blocked_reasons: list[str]
+
+
+class Eta(BaseModel):
+    prep_minutes: int
+    distance_km: float
+    travel_minutes: float
+    eta_minutes: int
+    is_approximate: bool
+
+
+class CartOut(BaseModel):
+    restaurant: RestaurantRef | None
+    items: list[CartItemOut]
+    total: int
+    extra_allergens: list[str]
+    eta: Eta | None
+
+
+class AddressOut(BaseModel):
+    address: str | None
+    area: str | None
+    city: str
+    pincode: str | None
+
+
+class PreviewOut(CartOut):
+    confirmation_id: str
+    expires_at: datetime
+    address: AddressOut
+    max_total: int | None
+    approvals_required: list[Literal["over_budget", "high_value"]]
+
+
+class OrderOut(BaseModel):
+    order_id: str
+    status: Literal[
+        "PLACED", "ACCEPTED", "PREPARING", "OUT_FOR_DELIVERY", "DELIVERED", "CANCELLED"
+    ]
+    can_cancel: bool
+    restaurant: RestaurantRef
+    items: list[OrderItemOut]
+    total: int
+    eta_minutes: int
+    address: AddressOut
+    placed_at: datetime
+    cancelled_at: datetime | None
