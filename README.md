@@ -22,7 +22,7 @@ The MCP server has one tool, `ping`, which replies with the message it was sent.
 - A request for a hostname that is not allowed gets a 421.
 - The MCP token is one shared secret set on the server. It does not identify a user, and the user tokens below do not work on `/mcp`.
 
-The REST API has accounts, profiles, restaurant search and menus. It uses the dataset in `data/`: 120 restaurants and 3,000 dishes. It is tested locally and is not on the live server yet.
+The REST API has accounts, profiles, restaurant search and menus. It uses the dataset in `data/`: 120 restaurants and 3,000 dishes. It runs on the live server at `https://twiggy-genie-980j.onrender.com`.
 
 | Endpoint | Auth | What it does |
 |---|---|---|
