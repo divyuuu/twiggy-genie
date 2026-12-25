@@ -7,7 +7,7 @@ import pytest
 from app.core.errors import AppError
 from app.guardrails.normalise import normalise_allergens
 from tests import dataset
-from tests.mcp_api import McpApi
+from tests.mcp_api import McpApi, list_tools
 from tests.ordering import add, cart, dish_where, ok, refused
 
 WORDS = {
@@ -96,3 +96,88 @@ def test_a_search_without_cheese_shows_no_dairy(either, login):
     safe = {d["id"] for d in dataset.safe_dishes("nonveg", "Bengaluru", ["dairy"])}
     shown = {d["id"] for r in found["restaurants"] for d in r["dishes"]}
     assert shown and shown <= safe
+
+
+# The way people say it when it is about their health
+
+
+@pytest.mark.parametrize(
+    ("phrase", "allergens"),
+    [
+        ("peanut allergy", ["peanut"]),
+        ("Peanut Allergies", ["peanut"]),
+        ("allergic to peanuts", ["peanut"]),
+        ("nut allergy", ["peanut", "tree_nut"]),
+        ("allergic to nuts", ["peanut", "tree_nut"]),
+        ("tree-nut allergy", ["tree_nut"]),
+        ("cashew allergy", ["tree_nut"]),
+        ("allergic to cashew nuts", ["tree_nut"]),
+        ("lactose intolerant", ["dairy"]),
+        ("lactose intolerance", ["dairy"]),
+        ("cheese allergy", ["dairy"]),
+        ("dairy-free", ["dairy"]),
+        ("coeliac", ["gluten"]),
+        ("celiac", ["gluten"]),
+        ("Coeliac disease", ["gluten"]),
+        ("celiac disease", ["gluten"]),
+        ("gluten intolerance", ["gluten"]),
+        ("gluten sensitivity", ["gluten"]),
+        ("gluten free", ["gluten"]),
+        ("wheat allergy", ["gluten"]),
+        ("egg allergic", ["egg"]),
+        ("soy sensitive", ["soy"]),
+        ("shellfish allergy", ["shellfish"]),
+    ],
+)
+def test_a_health_phrase_means_the_allergen_in_it(phrase, allergens):
+    assert normalise_allergens([phrase]) == allergens
+
+
+@pytest.mark.parametrize(
+    "phrase",
+    [
+        "fish allergy", "allergic to sesame", "seafood allergy", "pollen allergy", "coconut free",
+        "diabetic", "diabetes", "sugar free", "high blood pressure", "pregnant", "allergy",
+        "allergies", "allergic to", "free", "no allergies", "not allergic to peanuts",
+        "no peanut allergy",
+    ],
+)  # fmt: skip
+def test_a_health_phrase_we_cannot_act_on_is_refused_by_name(phrase):
+    """A condition we ignored silently would be worse than an error."""
+    with pytest.raises(AppError) as error:
+        normalise_allergens([phrase])
+    assert error.value.code == "UNKNOWN_ALLERGEN"
+    assert repr(phrase) in error.value.message
+
+
+@pytest.mark.parametrize(
+    ("phrase", "allergen"),
+    [("peanut allergy", "peanut"), ("lactose intolerant", "dairy"), ("coeliac", "gluten")],
+)
+def test_a_health_phrase_from_chat_is_saved_as_an_allergy(either, login, phrase, allergen):
+    headers = login()
+    dish = dish_where(lambda d: allergen in d["allergens"])
+    refused(add(either, headers, dish["id"], exclude_allergens=[phrase]), "ALLERGEN_VIOLATION")
+    error = refused(add(either, headers, dish["id"]), "ALLERGEN_VIOLATION")
+    assert {"dish_id": dish["id"], "allergen": allergen, "source": "chat"} in error["details"][
+        "allergens"
+    ]
+    assert cart(either, headers)["extra_allergens"] == [allergen]
+
+
+def test_a_health_phrase_works_in_a_profile(either, login):
+    headers = login(allergens=["coeliac", "nut allergy"])
+    dish = dish_where(lambda d: d["allergens"] == ["gluten"])
+    error = refused(add(either, headers, dish["id"]), "ALLERGEN_VIOLATION")
+    assert error["details"]["allergens"] == [
+        {"dish_id": dish["id"], "allergen": "gluten", "source": "profile"}
+    ]
+
+
+@pytest.mark.parametrize("tool", ["search_restaurants", "add_to_cart"])
+def test_the_tools_tell_the_ai_what_counts_as_an_allergy(base_url, login, tool):
+    description = " ".join(list_tools(base_url, login())[tool].description.split())
+    assert "every allergen the user has mentioned" in description
+    for phrase in ("allergy", "intolerance", "health condition", "'no peanuts'"):
+        assert phrase in description
+    assert "a plain dislike, such as 'no cheese'" in description

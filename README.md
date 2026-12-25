@@ -29,7 +29,8 @@ This creates a fresh test user and returns `{"token": "..."}`. A token from sign
 
 - `diet` is `veg`, `jain`, `eggetarian` or `nonveg`. The other fields are optional.
 - Common spellings and everyday words work, such as `non-veg`, `Bangalore`, `prawns` and `cheese`. "Nuts" blocks both peanuts and tree nuts.
-- An allergen the data does not track, such as fish or sesame, is an error. It is never ignored.
+- Health phrases work too, such as `peanut allergy`, `lactose intolerant` and `coeliac`.
+- An allergen the data does not track, such as fish or sesame, is an error. So is a condition we cannot act on, such as diabetes. Neither is ever ignored.
 
 ### Tools
 
@@ -205,6 +206,7 @@ Address lookup data © [OpenStreetMap contributors](https://www.openstreetmap.or
 - Allergens passed to a search over MCP count as mentioned in chat. A search over REST changes nothing.
 - If a list has an allergen the data does not track, the call is refused, but the ones it does track are remembered.
 - An everyday word blocks the whole allergen it belongs to: `cashew` blocks all tree nuts, and `cheese` all dairy. Unclear words, such as `seafood` or `coconut`, are refused.
+- An allergy, an intolerance, a health condition or a plain "no peanuts" counts as an allergen. A dislike, such as "no cheese", does not. The server cannot tell them apart, so the tool descriptions explain this to the AI, and the server saves whatever it is sent.
 - A price limit is for one order. `max_price` in search is a limit per dish, and is not remembered.
 - Swapping to a dish that is already in the cart adds the two quantities together.
 - A confirmation lasts 10 minutes, and only the newest preview can be ordered.

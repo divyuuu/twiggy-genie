@@ -33,7 +33,8 @@ ALLERGEN_WORDS = {
     "dairy": "butter buttermilk casein cheese cream curd dairy dairyproduct ghee lactose milk "
     "milkproduct paneer whey yoghurt yogurt",
     "egg": "egg eggwhite eggyolk",
-    "gluten": "atta barley gluten maida rava rye semolina sooji suji wheat",
+    "gluten": "atta barley celiac celiacdisease coeliac coeliacdisease gluten maida rava rye "
+    "semolina sooji suji wheat",
     "peanut": "groundnut peanut",
     "shellfish": "clam crab lobster mussel oyster prawn shellfish shrimp",
     "soy": "soy soya soyabean soybean tofu",
@@ -44,6 +45,10 @@ ALLERGEN_ALIASES = {
     word: [allergen] for allergen, words in ALLERGEN_WORDS.items() for word in words.split()
 }
 ALLERGEN_ALIASES["nut"] = ["peanut", "tree_nut"]  # Could mean either kind, so block both.
+# What people say around the allergen: "allergic to nuts", "lactose intolerant", "gluten-free".
+HEALTH_WORDS = re.compile(
+    r"^allergicto|(allergy|allergies|allergic|intolerance|intolerant|sensitivity|sensitive|free)$"
+)
 
 
 def _key(text: str) -> str:
@@ -73,7 +78,7 @@ def normalise_city(raw: str | None) -> str:
 
 def _allergen_names(item: str) -> list[str]:
     """Our own names for one allergen. Empty if our data does not track it."""
-    key = _key(item)
+    key = HEALTH_WORDS.sub("", _key(item))
     return ALLERGEN_ALIASES.get(key) or ALLERGEN_ALIASES.get(key.removesuffix("s")) or []
 
 

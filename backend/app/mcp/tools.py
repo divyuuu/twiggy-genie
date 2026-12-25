@@ -57,12 +57,20 @@ class Tool:
     run: Callable[[AsyncSession, Profile, Any], Awaitable[BaseModel]]
 
 
+WHAT_COUNTS_AS_AN_ALLERGEN = (
+    "That includes an allergy, an intolerance or a health condition such as coeliac disease, and "
+    "also 'no peanuts' or 'without dairy' with no reason given. It does not include a plain "
+    "dislike, such as 'no cheese': just choose another dish. "
+)
+
 TOOLS = [
     Tool(
         "search_restaurants",
         "Find dishes this user can order now, grouped by restaurant. Results already fit the "
         "user's diet, allergens and city, and leave out closed restaurants. "
-        "Pass every allergen the user has mentioned as exclude_allergens. They are remembered for "
+        "Pass every allergen the user has mentioned as exclude_allergens. "
+        + WHAT_COUNTS_AS_AN_ALLERGEN
+        + "They are remembered for "
         "all later calls and no tool can remove them, so never pass one the user did not mention. "
         "max_price is for one dish, not for the whole order. "
         "If nothing matches, no_results says which filter is in the way and lists the closest safe "
@@ -85,7 +93,9 @@ TOOLS = [
         "add_to_cart",
         "Add a dish to the cart by its dish_id. If the dish is already there, quantity is added to "
         "it. Every time, pass every allergen the user has mentioned as exclude_allergens, even if "
-        "you think this dish is safe. They are remembered and no tool can remove them. "
+        "you think this dish is safe. "
+        + WHAT_COUNTS_AS_AN_ALLERGEN
+        + "They are remembered and no tool can remove them. "
         "A cart holds one restaurant. After DIFFERENT_RESTAURANT, ask the user before you repeat "
         "the call with replace_cart true, because that empties the cart first.",
         CHANGES,
