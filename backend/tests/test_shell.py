@@ -111,3 +111,10 @@ def test_supabase_url_gets_async_driver_and_tls():
 def test_short_dev_token_is_refused_at_startup():
     with pytest.raises(ValueError):
         Settings(database_url="postgresql://x", mcp_dev_token="short", _env_file=None)
+
+
+def test_short_jwt_secret_is_refused_at_startup():
+    with pytest.raises(ValueError, match="jwt_secret"):
+        Settings(
+            database_url="postgresql://x", mcp_dev_token=TOKEN, jwt_secret="short", _env_file=None
+        )

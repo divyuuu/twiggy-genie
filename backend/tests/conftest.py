@@ -1,27 +1,66 @@
 """Runs the real app on a real port, so tests cover HTTP, auth and lifespan.
 
-Needs a Postgres database: set TEST_DATABASE_URL (never point it at production).
+Needs a local Postgres database: set TEST_DATABASE_URL. The tests create tables and users.
 """
 
+import asyncio
 import os
+import subprocess
+import sys
 import threading
 import time
+from pathlib import Path
+from urllib.parse import urlsplit
 
+import asyncpg
+import httpx2
 import pytest
 import uvicorn
 
+BACKEND = Path(__file__).resolve().parents[1]
 TOKEN = "test-token-that-is-at-least-32-characters"
+JWT_SECRET = "test-jwt-secret-that-is-at-least-32-characters"
 PUBLIC_HOST = "genie-test.onrender.com"
+DATABASE_URL = os.environ.get("TEST_DATABASE_URL", "postgresql://postgres@127.0.0.1:5432/postgres")
 
-os.environ["DATABASE_URL"] = os.environ.get(
-    "TEST_DATABASE_URL", "postgresql://postgres@127.0.0.1:5432/postgres"
-)
+if urlsplit(DATABASE_URL).hostname not in ("localhost", "127.0.0.1"):
+    raise RuntimeError("TEST_DATABASE_URL must be a local database: the tests write to it")
+
+os.environ["DATABASE_URL"] = DATABASE_URL
 os.environ["MCP_DEV_TOKEN"] = TOKEN
+os.environ["JWT_SECRET"] = JWT_SECRET
 os.environ["RENDER_EXTERNAL_HOSTNAME"] = PUBLIC_HOST
 
 
+def run_module(*args):
+    result = subprocess.run(
+        [sys.executable, "-m", *args], cwd=BACKEND, capture_output=True, text=True, timeout=120
+    )
+    assert result.returncode == 0, result.stdout + result.stderr
+    return result.stdout
+
+
+def query(sql, *args):
+    """Read or change the test database directly, without going through the app."""
+
+    async def run():
+        connection = await asyncpg.connect(DATABASE_URL)
+        try:
+            return await connection.fetch(sql, *args)
+        finally:
+            await connection.close()
+
+    return asyncio.run(run())
+
+
 @pytest.fixture(scope="session")
-def base_url():
+def seeded():
+    run_module("alembic", "upgrade", "head")
+    run_module("app.seed")
+
+
+@pytest.fixture(scope="session")
+def base_url(seeded):
     from app.main import app
 
     server = uvicorn.Server(uvicorn.Config(app, host="127.0.0.1", port=0, log_level="warning"))
@@ -36,3 +75,47 @@ def base_url():
     yield f"http://127.0.0.1:{port}"
     server.should_exit = True
     thread.join(timeout=10)
+
+
+@pytest.fixture
+def api(base_url):
+    with httpx2.Client(base_url=base_url, timeout=15) as client:
+        yield client
+
+
+@pytest.fixture
+def login(api):
+    """login(diet="veg", ...) creates a test user and returns its auth headers."""
+
+    def create(**profile):
+        response = api.post("/api/eval/token", json={"diet": "nonveg", "allergens": []} | profile)
+        assert response.status_code == 200, response.text
+        return {"Authorization": f"Bearer {response.json()['token']}"}
+
+    return create
+
+
+@pytest.fixture(autouse=True)
+def geocoder(monkeypatch):
+    """No test may reach the real Nominatim. Tests set .reply and read .requests."""
+    from app.services import geocoding
+
+    class FakeNominatim:
+        reply = staticmethod(lambda request: httpx2.Response(200, json=[]))
+
+        def __init__(self):
+            self.requests = []
+
+        def handle(self, request):
+            self.requests.append(request)
+            return self.reply(request)
+
+    fake = FakeNominatim()
+    monkeypatch.setattr(geocoding, "transport", httpx2.MockTransport(fake.handle))
+    monkeypatch.setattr(geocoding, "MIN_INTERVAL_SECONDS", 0)
+    geocoding.cache.clear()
+    return fake
+
+
+def error_code(response):
+    return response.json()["error"]["code"]

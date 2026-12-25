@@ -1,5 +1,7 @@
+from collections.abc import AsyncIterator
+
 from sqlalchemy import URL, make_url
-from sqlalchemy.ext.asyncio import create_async_engine
+from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker, create_async_engine
 
 from app.core.config import settings
 
@@ -21,3 +23,9 @@ _url, _connect_args = engine_options(settings.database_url)
 engine = create_async_engine(
     _url, connect_args=_connect_args, pool_size=5, max_overflow=0, pool_pre_ping=True
 )
+new_session = async_sessionmaker(engine, expire_on_commit=False)
+
+
+async def get_session() -> AsyncIterator[AsyncSession]:
+    async with new_session() as session:
+        yield session
