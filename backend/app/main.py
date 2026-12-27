@@ -9,7 +9,9 @@ from sqlalchemy import text
 
 from app.agent.llm import load_sdk
 from app.api import auth, cart, genie, orders, profile, restaurants
+from app.api.cors import RestCors
 from app.api.errors import add_error_handlers
+from app.core.config import settings
 from app.core.db import engine
 from app.mcp.server import mcp, mcp_app
 
@@ -29,6 +31,12 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
 
 app = FastAPI(title="Twiggy Genie", lifespan=lifespan)
 add_error_handlers(app)
+app.add_middleware(
+    RestCors,
+    allow_origins=settings.origins,
+    allow_methods=["GET", "POST", "PUT", "DELETE"],
+    allow_headers=["Authorization"],
+)
 app.include_router(auth.router)
 app.include_router(profile.router)
 app.include_router(restaurants.router)

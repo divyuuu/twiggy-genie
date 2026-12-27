@@ -1,6 +1,6 @@
 # Twiggy Genie
 
-A food ordering backend that AI assistants connect to over MCP (Model Context Protocol), and Genie, a chat agent that orders food through the same MCP tools.
+A food ordering backend that AI assistants connect to over MCP (Model Context Protocol), and Genie, a chat agent that orders food through the same MCP tools and has its own website.
 
 ## Live server
 
@@ -13,7 +13,7 @@ It runs on Render, with Postgres on Supabase, both in Singapore. The server is o
 
 The server has 120 restaurants and 3,000 dishes, from the dataset in `data/`. An AI assistant can search, fill a cart, and preview, place, track and cancel an order over MCP. A REST API does the same, and also has accounts and profiles. Both use the same user tokens, the same cart and the same safety rules.
 
-Genie is a chat agent on the same server. You write "two masala dosas under 700", it finds them, fills the cart and shows a preview, and it orders after your yes. It has an HTTP API that streams each answer.
+Genie is a chat agent on the same server. You write "two masala dosas under 700", it finds them, fills the cart and shows a preview, and it orders after your yes. It has a website for phones and laptops, and an HTTP API that streams each answer.
 
 ## Use it from an AI assistant (MCP)
 
@@ -159,6 +159,32 @@ The code also checks three other calls of the model. It cannot raise the user's 
 
 In 26 test conversations with the real model, each one cost about $0.0009, and the median answer took 2.7 seconds. The highest possible cost of a call is set aside before the call, so many calls at once cannot pass the daily cap together. At the cap, or when the Claude API fails, Genie says so and keeps the cart. The Confirm button and a clear yes still work, because they do not need the model. REST and `/mcp` are not affected.
 
+### The website
+
+<img src="docs/screenshots/web-bill-phone.png" alt="Genie on a phone: the steps it took, and the preview as a paper bill with a Confirm button" width="240"> <img src="docs/screenshots/web-approval-phone.png" alt="An order above the budget asks a second time before it is placed" width="240"> <img src="docs/screenshots/web-order-phone.png" alt="The placed order with its status and a Cancel button" width="240">
+
+- **Sign up or try the demo.** "Try the demo" makes a fresh user without a login: vegetarian, no peanuts, Bengaluru, a budget of Rs 500.
+- **Profile.** Diet, allergens, budget and address. The browser asks for your location only after you press "Use my location".
+- **Chat.** Each step appears while Genie works, in plain words. The preview is a bill with a Confirm button, and a large order or one above the budget shows a second question.
+- **Cart.** Always visible on a laptop, and one tap away on a phone. Each allergen you mentioned in the chat is a chip that only you can clear.
+- **Tracking.** The order card follows the status until the food is delivered. It can be cancelled until the restaurant starts preparing.
+
+The website is a Next.js app in `frontend/`. The browser talks to this server directly. It decides nothing about safety: it has no diet, allergen, budget or approval rules, and it never calls `POST /api/orders`. The Confirm button sends one request, with the `confirmation_id` that the server says is open. After a reload or a lost connection it reads the chat again, and never repeats an order by itself.
+
+<img src="docs/screenshots/web-chips-laptop.png" alt="Genie on a laptop: found dishes in the chat, and the cart with a chip for the dairy allergy from the chat" width="800">
+
+**Security in the browser**
+
+- Text from Genie, dishes and restaurants is only ever shown as text, never as HTML, a link or an image.
+- A strict Content Security Policy lets only the website's own scripts run, and lets the page send data only to this server.
+- The REST API answers only the website addresses in `ALLOWED_ORIGINS`. Wildcards are refused. `/mcp` answers no web page at all.
+
+**Known limits**
+
+- The login is kept in the browser's `localStorage` for up to 30 days. Logging out removes it from that browser, but does not end it on the server.
+- The number of password attempts is not limited.
+- There is no list of past orders. An order stays in the chat, which keeps the last 20 messages.
+
 ### What the Claude API receives
 
 The user's messages, and the results of the tools. That includes the delivery address, which is part of a preview. It never gets the user's token, email or id, or a restaurant description from the dataset.
@@ -275,6 +301,10 @@ Address lookup data © [OpenStreetMap contributors](https://www.openstreetmap.or
 - One chat per user. Genie answers one message at a time, and remembers the last 20.
 - A day for Genie's limits starts at midnight UTC.
 - If a browser disconnects, Genie finishes and saves the answer. A preview that never arrived cannot be confirmed.
+- The website may be used from one address only, so test deployments on other addresses cannot reach the server.
+- Every press of "Try the demo" makes a new user. A reload keeps the same one.
+- The website asks for the status of an order every 5 seconds.
+- Dish photos show what a dish usually looks like. Different sizes share one photo, and 45 of the 46 dishes have one. The other has a coloured tile.
 
 ## Run it locally
 
@@ -296,6 +326,7 @@ Fill in `backend/.env`:
 | `JWT_SECRET` | Signs user tokens. At least 32 characters. Generate one with `python -c "import secrets; print(secrets.token_urlsafe(32))"` |
 | `NOMINATIM_URL` | Optional. Another address lookup server, or empty to turn lookups off |
 | `EXTRA_ALLOWED_HOSTS` | Optional. Extra comma-separated hostnames that may serve `/mcp` |
+| `ALLOWED_ORIGINS` | The website that may call the REST API from a browser, for example `http://localhost:3000`. Exact addresses without a path, separated by commas |
 | `GENIE_LLM_KEY` | A Claude API key, for Genie only. Without it, everything else works and Genie says it is unavailable |
 | `GENIE_MODEL`, `GENIE_DAILY_SPEND_USD` and the message limits | Optional. The names and defaults are in `.env.example` |
 
@@ -314,6 +345,19 @@ uvicorn app.main:app --port 8000
 
 Connections to a database on another machine always use TLS.
 
+### The website
+
+You need Node.js 22. In a second terminal:
+
+```bash
+cd frontend
+npm install
+cp .env.example .env.local
+npm run dev
+```
+
+Then open http://localhost:3000. `NEXT_PUBLIC_API_URL` in `frontend/.env.local` is the address of the server, and the only setting. It is public, and it is built into the website, so a change needs a new build. The server needs `ALLOWED_ORIGINS=http://localhost:3000`.
+
 ## Run the tests
 
 The tests start the real server and need a Postgres database on your own machine. They create tables, users and orders in it, so give them their own database. They never call Nominatim or the Claude API: a scripted model takes its place, so they are free and give the same result every time. The MCP tests use the official MCP client over HTTP, and run the cart, order, search and menu tests again through the tools.
@@ -327,3 +371,30 @@ pytest
 In PowerShell, set it with `$env:TEST_DATABASE_URL = "..."`.
 
 To run test files in parallel, give each run its own database.
+
+### The website
+
+From `frontend/`, these need no server:
+
+```bash
+npm test           # the stream reader, the Confirm button, lost connections
+npm run types
+npm run lint
+```
+
+The browser tests go through the whole app in Chromium, at 360 px and at laptop size. They use the real server with a scripted model, so they cost nothing. Start it from `backend/`, with `TEST_DATABASE_URL` set as above:
+
+```bash
+python -m tests.browser_server
+```
+
+Then, from `frontend/`:
+
+```bash
+npx playwright install chromium
+npm run test:browser
+```
+
+## Credits
+
+The dish photos are from [Wikimedia Commons](https://commons.wikimedia.org/), under free licences. The website lists the author, source and licence of each one at `/credits`.

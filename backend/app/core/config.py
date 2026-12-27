@@ -1,5 +1,10 @@
-from pydantic import Field, SecretStr
+import re
+
+from pydantic import Field, SecretStr, field_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
+
+# For example "https://twiggy-genie.vercel.app". Plain http is only for this computer.
+ORIGIN = re.compile(r"https://[a-z0-9.-]+(:\d+)?|http://(localhost|127\.0\.0\.1)(:\d+)?")
 
 
 class Settings(BaseSettings):
@@ -11,6 +16,8 @@ class Settings(BaseSettings):
     # Set automatically by Render, for example "twiggy-genie.onrender.com".
     render_external_hostname: str = ""
     extra_allowed_hosts: str = ""
+    # The websites that may call us from a browser, comma-separated. Empty means none.
+    allowed_origins: str = ""
     # Signs the user tokens. Changing it logs everyone out.
     jwt_secret: str = Field(min_length=32)
     # An empty value turns geocoding off without a code change, as Nominatim's policy asks.
@@ -40,6 +47,20 @@ class Settings(BaseSettings):
     genie_max_tool_calls: int = 12
     genie_turn_seconds: float = 90
 
+    @field_validator("allowed_origins")
+    @classmethod
+    def exact_addresses_only(cls, value: str) -> str:
+        """A wildcard such as *.vercel.app would let in every site that anyone hosts there."""
+        origins = _split(value)
+        for origin in origins:
+            if not ORIGIN.fullmatch(origin):
+                raise ValueError(f"{origin!r} is not an exact address like https://name.vercel.app")
+        return ",".join(origins)
+
+    @property
+    def origins(self) -> list[str]:
+        return _split(self.allowed_origins)
+
     @property
     def public_url(self) -> str:
         if self.render_external_hostname:
@@ -52,8 +73,12 @@ class Settings(BaseSettings):
         hosts = ["127.0.0.1:*", "localhost:*"]
         if self.render_external_hostname:
             hosts.append(self.render_external_hostname)
-        hosts += [h.strip() for h in self.extra_allowed_hosts.split(",") if h.strip()]
-        return hosts
+        return hosts + _split(self.extra_allowed_hosts)
+
+
+def _split(value: str) -> list[str]:
+    """Comma-separated values. An address copied from the browser ends with a slash we drop."""
+    return [part.strip().rstrip("/") for part in value.split(",") if part.strip()]
 
 
 settings = Settings()

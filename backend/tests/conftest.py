@@ -23,6 +23,7 @@ BACKEND = Path(__file__).resolve().parents[1]
 JWT_SECRET = "test-jwt-secret-that-is-at-least-32-characters"
 PUBLIC_HOST = "genie-test.onrender.com"
 LLM_KEY = "not-a-real-llm-key"
+FRONTEND = "https://genie-test.vercel.app"
 DATABASE_URL = os.environ.get("TEST_DATABASE_URL", "postgresql://postgres@127.0.0.1:5432/postgres")
 
 if urlsplit(DATABASE_URL).hostname not in ("localhost", "127.0.0.1"):
@@ -32,6 +33,7 @@ os.environ["DATABASE_URL"] = DATABASE_URL
 os.environ["JWT_SECRET"] = JWT_SECRET
 os.environ["RENDER_EXTERNAL_HOSTNAME"] = PUBLIC_HOST
 os.environ["GENIE_LLM_KEY"] = LLM_KEY
+os.environ["ALLOWED_ORIGINS"] = FRONTEND
 
 
 def run_module(*args):

@@ -54,3 +54,16 @@ Claude Code (Claude Opus 5.6) was used to:
 - **Find a slow start.** Importing the Anthropic SDK takes about 4 seconds, which made two older restart tests fail. It now loads in the background, so REST and `/mcp` do not wait for it.
 - **Talk to the real model, and read every answer.** No order was ever placed without a yes, but the scripted model had missed some weak answers. Genie once told a user that they had no budget, right after the app's correct warning about it. It also asked "Should I empty the cart?" in a way that our code did not notice, so the user's yes did nothing. Better instructions did not cure the first one. Both are now fixed in code, with new tests.
 - **Check the live server.** The main conversations, `/mcp`, the approval gate and the limit per IP address all worked there. Forged address headers did not get around the limit.
+
+## Website
+
+Claude Code (Claude Opus 5.6) was used to:
+
+- **Read the current Next.js, Motion, shadcn/ui and Starlette docs.** A strict security policy in Next.js works only with pages that are made for each request, so the website does that.
+- **Write tests before the code** for the stream reader, the Confirm button and the allowed website addresses. For example: an event split across two network packets, a double click, a preview that is no longer open, and the HTML page that the host shows while the server starts.
+- **Write the website.** The author decided the main points first: where the login is kept, the demo user, which photos may be used, and that an order can be cancelled only before the kitchen starts.
+- **Try the whole app in a real browser** at phone and laptop size, and look at the pictures. This found problems that the other tests had missed, such as a cart that closed by itself after the last allergen was cleared.
+- **Check that the tests catch real mistakes.** It broke 17 rules one at a time, 11 in the website and 6 in the server. Four breaks were not noticed at first. One showed a weak test, two needed tests of their own, and one was harmless because a second check does the same.
+- **Talk to the real model in the browser.** This showed that Genie often passes on an allergen from the profile as if the user had said it in the chat. That blocks nothing extra, but the cart then shows it twice.
+- **Choose the dish photos.** It searched Wikimedia Commons for free licences and looked at every photo. Some were left out because they could mislead, such as a vegetable roll for a chicken dish, or a bowl with a fried egg for a dish without egg.
+- **Attack the website:** stealing the login with an injected script, sending it to another server, ordering twice, and reading answers from another website.
