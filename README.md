@@ -252,11 +252,11 @@ Over REST and MCP, ordering takes two calls: a preview to show the user, then th
 ```bash
 curl -X POST http://localhost:8000/api/cart/items \
   -H "Authorization: Bearer USER_TOKEN" -H "Content-Type: application/json" \
-  -d '{"dish_id": "D0001", "quantity": 2}'
+  -d '{"dish_id": "D0001", "quantity": 1}'
 
 curl -X POST http://localhost:8000/api/orders/preview \
   -H "Authorization: Bearer USER_TOKEN" -H "Content-Type: application/json" \
-  -d '{"max_total": 700}'
+  -d '{"max_total": 400}'
 
 curl -X POST http://localhost:8000/api/orders \
   -H "Authorization: Bearer USER_TOKEN" -H "Content-Type: application/json" \
