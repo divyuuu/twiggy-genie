@@ -68,6 +68,33 @@ def test_not_asking_to_cancel(message):
     assert not asks_to_cancel(message)
 
 
+# Only a question about cancelling. The user may want to know it before they decide.
+@pytest.mark.parametrize(
+    "message",
+    ["Can i cancel it?", "can I cancel it", "Can I still cancel my order?", "could we cancel it?",
+     "may I cancel", "Can this be cancelled?", "is it possible to cancel", "am I able to cancel it",
+     "how do I cancel", "how long can I cancel?", "until when can it be cancelled",
+     "what happens if I cancel", "what if I cancel it?", "when is it too late to cancel",
+     "cancel it?", "is it cancelled?", "was my order cancelled?", "did you cancel it?",
+     "why was it cancelled", "is there a cancellation fee?", "cancellation policy",
+     "will you cancel it if it is late?", "Thanks! Can I cancel it?",
+     "cancel ho sakta hai kya", "kya main cancel kar sakta hoon", "cancel kaise karu",
+     "क्या मैं कैंसल कर सकता हूँ", "कैंसल कैसे करूँ"],
+)  # fmt: skip
+def test_a_question_about_cancelling_cancels_nothing(message):
+    assert not asks_to_cancel(message)
+
+
+@pytest.mark.parametrize(
+    "message",
+    ["Could you please cancel my order?", "will you cancel it", "would you cancel that order?",
+     "cancel it please?", "Where is my order? Cancel it.", "It is too late now, cancel it",
+     "I changed my mind. Cancel the order please!", "I want it cancelled", "cancel kar do please"],
+)  # fmt: skip
+def test_more_ways_to_ask_to_cancel(message):
+    assert asks_to_cancel(message)
+
+
 @pytest.mark.parametrize(
     "message",
     [

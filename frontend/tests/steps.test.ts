@@ -23,6 +23,24 @@ describe("a tool step", () => {
     );
   });
 
+  it('never hides a filter, so that "No match" is true', () => {
+    const search = (input: object) =>
+      step("search_restaurants", { query: "grilled chicken", ...input }, true, {
+        total_restaurants: 0,
+      });
+    expect(search({ min_spice: 3 })).toBe("No match for grilled chicken that is spicy");
+    expect(search({ max_spice: 2 })).toBe("No match for grilled chicken that is not too spicy");
+    expect(search({ min_spice: 2, max_spice: 3 })).toBe(
+      "No match for grilled chicken that is spicy, but not too spicy",
+    );
+    expect(search({ min_rating: 4.5 })).toBe("No match for grilled chicken rated 4.5 or more");
+    expect(search({ max_eta_minutes: 30 })).toBe("No match for grilled chicken within 30 minutes");
+    // These are how a search says that it has no filter.
+    expect(search({ min_spice: 0, min_rating: 0, max_spice: null })).toBe(
+      "No match for grilled chicken",
+    );
+  });
+
   it("names the dish it added", () => {
     const input = { dish_id: "D0001", quantity: 2 };
     expect(step("add_to_cart", input, true, cart())).toBe("Added 2 × Mysore Masala Dosa");

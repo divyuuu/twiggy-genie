@@ -147,7 +147,7 @@ The model cannot place an order. It never gets the `place_order` tool, and a cal
 - **If the cart, a price, the profile or the address changed,** Genie shows a new preview and asks again.
 - **If the server gives no answer while ordering,** Genie says it is not sure. The next yes sends the same `confirmation_id`, which can never order twice.
 
-The code also checks three other calls of the model. It cannot raise the user's price limit to a number that is not in the latest message, empty the cart for another restaurant without asking, or cancel an order unless the latest message asks for it.
+The code also checks three other calls of the model. It cannot raise the user's price limit to a number that is not in the latest message, empty the cart for another restaurant without asking, or cancel an order unless the latest message asks for it. "Cancel it" and "can you cancel it?" cancel the order. "Can I cancel it?" is only a question, so Genie answers it and cancels nothing.
 
 ### Limits
 

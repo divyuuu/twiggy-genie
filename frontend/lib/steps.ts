@@ -1,6 +1,6 @@
 /** Turns a tool call into a line that a person can read. All values are shown as plain text. */
 import type { Step } from "@/lib/chat";
-import { allergenName, rupees } from "@/lib/format";
+import { allergenName, minutes, rupees } from "@/lib/format";
 import { refusalText } from "@/lib/refusals";
 import type { Cart, ErrorBody } from "@/lib/types";
 
@@ -53,13 +53,18 @@ export function describeStep(step: Step): string {
   return output ? (DONE[tool] ?? "Done") : (RUNNING[tool] ?? "Working");
 }
 
+/** Names every filter. Without one of them, "No match for dosa" could be untrue. */
 function searchWords(input: Step["input"]): string {
-  const { query, cuisine, veg_only, max_price, max_spice, exclude_allergens } = input;
+  const { query, cuisine, veg_only, max_price, min_rating, max_eta_minutes } = input;
+  const { min_spice, max_spice, exclude_allergens } = input;
   const words = [String(query || cuisine || "food")];
   if (query && cuisine) words.push(`(${cuisine})`);
   if (veg_only) words.unshift("veg");
   if (typeof max_price === "number") words.push(`under ${rupees(max_price)}`);
-  if (typeof max_spice === "number") words.push("that is not too spicy");
+  if (min_rating) words.push(`rated ${min_rating} or more`);
+  if (max_eta_minutes) words.push(`within ${minutes(Number(max_eta_minutes))}`);
+  const spice = [min_spice ? "spicy" : "", typeof max_spice === "number" ? "not too spicy" : ""];
+  if (spice.some(Boolean)) words.push(`that is ${spice.filter(Boolean).join(", but ")}`);
   if (Array.isArray(exclude_allergens) && exclude_allergens.length) {
     words.push(`without ${exclude_allergens.map((a) => allergenName(String(a))).join(" or ")}`);
   }

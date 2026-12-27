@@ -460,6 +460,20 @@ def test_the_model_cannot_cancel_by_itself(api, model, user, message):
     assert ok(track(api, user, order["order_id"]))["status"] == "PLACED"
 
 
+def test_asking_whether_it_can_be_cancelled_cancels_nothing(api, model, user):
+    order = ordered(api, user)
+    cancel = use("cancel_order", order_id=order["order_id"])
+    model.plays([cancel], [say("Yes, until the kitchen starts. Press Cancel order.")])
+    turn = send(api, user, "Can i cancel it?")
+    assert ("cancel_order", "NEEDS_USER_REQUEST") in turn.tools
+    assert ok(track(api, user, order["order_id"]))["status"] == "PLACED"
+    # The refusal tells Genie what the user can do, so that they are not asked for a useless yes.
+    refusal = str(model.requests[-1]["messages"][-1])
+    assert "Cancel order" in refusal and "cancel it" in refusal
+    model.plays([cancel], [say("It is cancelled.")])
+    assert send(api, user, "cancel it").one("order")["status"] == "CANCELLED"
+
+
 def test_cancel_at_a_preview_does_not_cancel_an_earlier_order(api, model, user):
     show_preview(api, user, model)
     order = send(api, user, "yes").one("order")

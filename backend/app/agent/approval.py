@@ -25,6 +25,16 @@ NEGATIONS = {
     "no", "not", "never", "don't", "dont", "keep", "nahi", "nahin", "mat", "नहीं", "मत",
 }  # fmt: skip
 CANCEL = re.compile(r"\bcancel|रद्द|कैंसल|कैंसिल")
+# "Can I cancel it?" only wants to know. It must not cancel anything.
+CANCEL_QUESTION = re.compile(
+    r"\b(?:can|could|may|should|shall|do|does|did|is|was|am|has|will|would)"
+    r" (?:i|we|it|this|that|the|my)\b"
+    r"|\b(?:did|do|have|are) you\b"
+    r"|\b(?:how|what|when|why|whether|if|possible|able|allowed|policy|cancellation)\b"
+    r"|\b(?:kya|sakta|sakte|sakti|kaise|kab|kyu|kyun|agar)\b|क्या|सकत|कैसे|कब|क्यों|अगर"
+)
+# A sentence with a question mark is a request only with one of these: "can you cancel it?".
+ASKED_NICELY = re.compile(r"\b(?:please|pls|(?:can|could|will|would) you)\b")
 REPLACE = re.compile(
     r"\b(?:replace|switch|new cart|start over)\b|\b(?:empty|clear) (?:it|the cart|my cart)\b"
 )
@@ -78,7 +88,16 @@ def _negated(message: str) -> bool:
 
 
 def asks_to_cancel(message: str) -> bool:
-    return bool(CANCEL.search(_plain(message))) and not _negated(message)
+    """Whether the user tells Genie to cancel. Every sentence about it must be a request."""
+    sentences = re.split(r"(?<=[.!?।\n])", _plain(message))
+    about_it = [sentence for sentence in sentences if CANCEL.search(sentence)]
+    return bool(about_it) and not _negated(message) and all(map(_is_request, about_it))
+
+
+def _is_request(sentence: str) -> bool:
+    if CANCEL_QUESTION.search(sentence):
+        return False
+    return "?" not in sentence or bool(ASKED_NICELY.search(sentence))
 
 
 def asks_to_replace(text: str) -> bool:

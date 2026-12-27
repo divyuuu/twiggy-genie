@@ -102,5 +102,8 @@
   background: var(--paper);
   color: var(--paper-ink);
   --ring: var(--paper-ink);
-  mask: conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) 50% / 14px 100%;
+  /* The teeth end 1px above the edge, and the mask 1px below it. When the edge fell between two
+     pixels of the screen, a thin line showed under the teeth. */
+  mask: conic-gradient(from -45deg at 50% calc(100% - 2px), #0000, #000 1deg 89deg, #0000 90deg)
+    50% 0 / 14px calc(100% + 1px);
 }

@@ -56,7 +56,8 @@ class Gate:
                 "NEEDS_USER_REQUEST",
                 "Nothing was cancelled. The user's latest message does not clearly ask to cancel "
                 "an order that was already placed.",
-                "Ask the user whether they want to cancel their placed order.",
+                "If they may want to cancel, say that they can press Cancel order on the order, or "
+                'write "cancel it". Do not ask a yes-or-no question: a yes cancels nothing.',
             )
         if tool == "add_to_cart" and arguments.get("replace_cart"):
             # Without this, the server answers DIFFERENT_RESTAURANT and Genie has to ask first.
