@@ -26,7 +26,7 @@ from pydantic import AnyHttpUrl, BaseModel, ValidationError
 
 from app.core.config import settings
 from app.core.db import new_session
-from app.core.errors import AppError, invalid_input
+from app.core.errors import AppError, describe_crash, invalid_input
 from app.mcp.tools import TOOLS
 from app.services.auth import user_from_token
 from app.services.profiles import get_profile
@@ -78,9 +78,8 @@ async def call_tool(ctx: ServerRequestContext, params: CallToolRequestParams) ->
         output = await _run(params.name, params.arguments or {})
     except AppError as error:
         return _error(error)
-    except Exception:
-        # The details stay in our log. They can contain queries and connection settings.
-        logger.exception("tool %r crashed", params.name)
+    except Exception as error:
+        logger.error("tool %r crashed: %s", params.name, describe_crash(error))
         return _error(
             AppError(
                 "INTERNAL_ERROR",

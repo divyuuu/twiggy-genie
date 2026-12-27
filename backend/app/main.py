@@ -7,7 +7,8 @@ from fastapi import FastAPI
 from fastapi.responses import JSONResponse
 from sqlalchemy import text
 
-from app.api import auth, cart, orders, profile, restaurants
+from app.agent.llm import load_sdk
+from app.api import auth, cart, genie, orders, profile, restaurants
 from app.api.errors import add_error_handlers
 from app.core.db import engine
 from app.mcp.server import mcp, mcp_app
@@ -19,7 +20,10 @@ logger = logging.getLogger(__name__)
 async def lifespan(app: FastAPI) -> AsyncIterator[None]:
     # A mounted app's own lifespan never runs, so the MCP session manager starts here.
     async with mcp.session_manager.run():
+        # Runs next to the first requests, which do not wait for it.
+        warm_up = asyncio.create_task(load_sdk())
         yield
+        await warm_up
     await engine.dispose()
 
 
@@ -30,6 +34,7 @@ app.include_router(profile.router)
 app.include_router(restaurants.router)
 app.include_router(cart.router)
 app.include_router(orders.router)
+app.include_router(genie.router)
 
 
 @app.get("/health")

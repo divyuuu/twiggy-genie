@@ -1,4 +1,4 @@
-from pydantic import Field
+from pydantic import Field, SecretStr
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
@@ -16,6 +16,9 @@ class Settings(BaseSettings):
     # An empty value turns geocoding off without a code change, as Nominatim's policy asks.
     nominatim_url: str = "https://nominatim.openstreetmap.org/search"
     nominatim_user_agent: str = "TwiggyGenie/1.0 (+https://github.com/divyuuu/twiggy-genie)"
+    # For Genie only. Without a key, REST and /mcp work as usual and Genie says it is unavailable.
+    genie_llm_key: SecretStr = SecretStr("")
+    genie_model: str = "claude-haiku-5-5"
 
     # Our assumptions.
     default_city: str = "Bengaluru"
@@ -28,6 +31,14 @@ class Settings(BaseSettings):
     preparing_after_seconds: int = 60
     out_for_delivery_after_seconds: int = 150
     delivered_after_seconds: int = 300
+    # What Genie may use. A day starts at midnight UTC.
+    genie_daily_spend_usd: float = 1.0
+    genie_user_messages_per_minute: int = 10
+    genie_user_messages_per_day: int = 100
+    genie_ip_messages_per_minute: int = 20
+    genie_ip_messages_per_day: int = 300
+    genie_max_tool_calls: int = 12
+    genie_turn_seconds: float = 90
 
     @property
     def public_url(self) -> str:

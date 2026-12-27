@@ -1,6 +1,6 @@
 # Twiggy Genie
 
-A food ordering backend that AI assistants connect to over MCP (Model Context Protocol).
+A food ordering backend that AI assistants connect to over MCP (Model Context Protocol), and Genie, a chat agent that orders food through the same MCP tools.
 
 ## Live server
 
@@ -12,6 +12,8 @@ It runs on Render, with Postgres on Supabase, both in Singapore. The server is o
 ## What works now
 
 The server has 120 restaurants and 3,000 dishes, from the dataset in `data/`. An AI assistant can search, fill a cart, and preview, place, track and cancel an order over MCP. A REST API does the same, and also has accounts and profiles. Both use the same user tokens, the same cart and the same safety rules.
+
+Genie is a chat agent on the same server. You write "two masala dosas under 700", it finds them, fills the cart and shows a preview, and it orders after your yes. It has an HTTP API that streams each answer.
 
 ## Use it from an AI assistant (MCP)
 
@@ -109,6 +111,58 @@ The assistant shows the preview and waits for a yes before it orders:
 }
 ```
 
+## Genie
+
+Send a message with a user token, and read the answer as server-sent events:
+
+```bash
+curl -N -X POST https://twiggy-genie-980j.onrender.com/api/genie/messages \
+  -H "Authorization: Bearer USER_TOKEN" -H "Content-Type: application/json" \
+  -d '{"message": "one masala dosa please"}'
+```
+
+| Event | Data |
+|---|---|
+| `text` | `text`: the next piece of the answer |
+| `tool_start`, `tool_result` | `id`, `tool`, then `input` or `ok` and `output` |
+| `cart` | The whole cart, after every change |
+| `preview` | What would be ordered, with its `confirmation_id` |
+| `approval` | A second yes is needed: `confirmation_id`, `approvals`, `total`, `budget` |
+| `order` | An order that was placed, tracked or cancelled |
+| `error` | `code`, `message` |
+| `done` | The answer is saved. `waiting_for` is what the Confirm button has to send, or null |
+
+Genie runs on Claude Haiku 5.5. It is a real MCP client of `/mcp`, uses the user's own token, and never calls the ordering code or the database for an order. The conversation is kept on the server, so the browser sends only the new message.
+
+### How an order is approved
+
+The model cannot place an order. It never gets the `place_order` tool, and a call to it is refused. Our own code places the order, only when both are true:
+
+1. The current preview was the last thing Genie showed, in an earlier answer that reached the browser.
+2. The user's next message is a clear yes, or the Confirm button sent exactly that `confirmation_id`.
+
+- **A clear yes** is a whole message made of known words, such as "yes please", "ok order it" or "haan kar do". One other word, a number or a question mark makes it something else: "yes, but make it two" changes the cart and shows a new preview.
+- **Above the budget or Rs 2,000,** Genie says why and asks again. Only a second yes, in a new message, sends the approval.
+- **If the cart, a price, the profile or the address changed,** Genie shows a new preview and asks again.
+- **If the server gives no answer while ordering,** Genie says it is not sure. The next yes sends the same `confirmation_id`, which can never order twice.
+
+The code also checks three other calls of the model. It cannot raise the user's price limit to a number that is not in the latest message, empty the cart for another restaurant without asking, or cancel an order unless the latest message asks for it.
+
+### Limits
+
+| Limit | Default |
+|---|---|
+| Tool calls for one message | 12 |
+| Messages from one user | 10 a minute, 100 a day |
+| Messages from one IP address | 20 a minute, 300 a day |
+| Spend on the Claude API, for all users | $1 a day |
+
+In 26 test conversations with the real model, each one cost about $0.0009, and the median answer took 2.7 seconds. The highest possible cost of a call is set aside before the call, so many calls at once cannot pass the daily cap together. At the cap, or when the Claude API fails, Genie says so and keeps the cart. The Confirm button and a clear yes still work, because they do not need the model. REST and `/mcp` are not affected.
+
+### What the Claude API receives
+
+The user's messages, and the results of the tools. That includes the delivery address, which is part of a preview. It never gets the user's token, email or id, or a restaurant description from the dataset.
+
 ## REST API
 
 | Endpoint | Auth | What it does |
@@ -127,6 +181,9 @@ The assistant shows the preview and waits for a yes before it orders:
 | `POST /api/orders` | User token | Place the order for a `confirmation_id` |
 | `GET /api/orders/{id}` | User token | Status, dishes, total and address |
 | `POST /api/orders/{id}/cancel` | User token | Cancel, before the restaurant starts preparing |
+| `POST /api/genie/messages` | User token | Send `message` to Genie. Streams the answer |
+| `POST /api/genie/confirm` | User token | The Confirm button: `confirmation_id`, and `approve` with the `approvals` of an approval card. Streams the answer |
+| `GET /api/genie/chat` | User token | This user's last 20 messages with their answers, and what Genie is waiting for |
 
 Interactive API docs are at `/docs`.
 
@@ -176,7 +233,7 @@ The server assumes the calling AI can be careless or tricked, so it enforces the
 
 ### What the server cannot prevent
 
-It does not see the conversation, so some things depend on the AI:
+Over MCP it does not see the conversation, so some things depend on the AI. With Genie, our own code sees the user's words, so a false yes or a made-up higher limit is stopped. The other points also apply to Genie.
 
 - **A false yes.** An AI can place an order, or send an approval, without asking the user. The tool descriptions tell it to ask.
 - **Something the AI leaves out or makes up,** such as an allergy or a price limit it never passes on, or a higher limit that the user never gave.
@@ -213,6 +270,11 @@ Address lookup data © [OpenStreetMap contributors](https://www.openstreetmap.or
 - Placing an order empties the cart.
 - For the demo, an order is accepted after 20 seconds, prepared from 60, out for delivery from 150 and delivered after 300.
 - Orders can be cancelled only before `PREPARING`.
+- "Ok" and "sure" on their own are a clear yes, but only right after Genie asks "Shall I place this order?".
+- To drop a price limit in the chat, the user has to give a new number.
+- One chat per user. Genie answers one message at a time, and remembers the last 20.
+- A day for Genie's limits starts at midnight UTC.
+- If a browser disconnects, Genie finishes and saves the answer. A preview that never arrived cannot be confirmed.
 
 ## Run it locally
 
@@ -234,6 +296,8 @@ Fill in `backend/.env`:
 | `JWT_SECRET` | Signs user tokens. At least 32 characters. Generate one with `python -c "import secrets; print(secrets.token_urlsafe(32))"` |
 | `NOMINATIM_URL` | Optional. Another address lookup server, or empty to turn lookups off |
 | `EXTRA_ALLOWED_HOSTS` | Optional. Extra comma-separated hostnames that may serve `/mcp` |
+| `GENIE_LLM_KEY` | A Claude API key, for Genie only. Without it, everything else works and Genie says it is unavailable |
+| `GENIE_MODEL`, `GENIE_DAILY_SPEND_USD` and the message limits | Optional. The names and defaults are in `.env.example` |
 
 Create the tables and load the dataset. Both commands are safe to repeat:
 
@@ -252,7 +316,7 @@ Connections to a database on another machine always use TLS.
 
 ## Run the tests
 
-The tests start the real server and need a Postgres database on your own machine. They create tables, users and orders in it, so give them their own database. They never call Nominatim. The MCP tests use the official MCP client over HTTP, and run the cart, order, search and menu tests again through the tools.
+The tests start the real server and need a Postgres database on your own machine. They create tables, users and orders in it, so give them their own database. They never call Nominatim or the Claude API: a scripted model takes its place, so they are free and give the same result every time. The MCP tests use the official MCP client over HTTP, and run the cart, order, search and menu tests again through the tools.
 
 ```bash
 createdb -h localhost -U postgres genie_test

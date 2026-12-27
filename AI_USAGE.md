@@ -42,3 +42,14 @@ Claude Code (Claude Opus 5.6) was used to:
 - **Check that the tests catch real mistakes.** It broke 52 rules one at a time in separate copies, and a test failed each time. Two of the first failures had an unrelated cause: the code already refuses to read a restaurant description. Those two were repeated with that protection removed as well, and the tests for leaked text caught both.
 - **Attack the server through a real client.** This led to two fixes and to the README section on what the server cannot prevent. The author then chose two more: remembering the user's price limit, and accepting everyday allergy words and health phrases, such as "cashew" and "lactose intolerant".
 - **Place, track and cancel an order on the live server** through the official MCP client. The author also tested it by hand in MCP Inspector and Cursor.
+
+## Genie
+
+Claude Code (Claude Opus 5.6) was used to:
+
+- **Read the current Claude API and SDK docs** for streaming, prices, caching and errors. The SDK also reads settings from environment variables, so the code pins the API address and passes its own key.
+- **Write the tests before the agent.** A scripted model stands in for the Claude API. In the approval tests it always tries to place the order, with every approval already set.
+- **Write the agent loop, the approval gate, the limits and the database migration.** The author decided the main rules first: our own code places the order, "ok" alone is a yes only right after the question, and a higher price limit needs a new number from the user.
+- **Check that the tests catch real mistakes.** It broke 58 rules one at a time in separate copies. The first run looked perfect, but some tests had failed only because a slow import made them time out. With that fixed, a second run found three breaks that no test noticed, such as sending the second approval with the first yes. Tests now cover all 58.
+- **Find a slow start.** Importing the Anthropic SDK takes about 4 seconds, which made two older restart tests fail. It now loads in the background, so REST and `/mcp` do not wait for it.
+- **Talk to the real model, and read every answer.** No order was ever placed without a yes, but the scripted model had missed some weak answers. Genie once told a user that they had no budget, right after the app's correct warning about it. It also asked "Should I empty the cart?" in a way that our code did not notice, so the user's yes did nothing. Better instructions did not cure the first one. Both are now fixed in code, with new tests.

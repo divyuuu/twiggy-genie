@@ -18,6 +18,8 @@ STATUS = {
     "CONFIRMATION_USED": 409,
     "CART_CHANGED": 409,
     "CANNOT_CANCEL": 409,
+    "BUSY": 409,
+    "RATE_LIMITED": 429,
 }
 
 

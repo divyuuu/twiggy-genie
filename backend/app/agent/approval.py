@@ -1,0 +1,107 @@
+"""Reads the user's words in code, so that the model never decides what the user agreed to.
+
+A yes must be the whole message. One unknown word, a number or a question mark makes it something
+else, and Genie then asks again. Asking once too often is fine. Ordering once too often is not.
+"""
+
+import re
+import unicodedata
+
+YES = {
+    "yes", "yeah", "yep", "sure", "ok", "okay", "confirm", "confirmed", "approve", "approved",
+    "proceed", "go ahead", "do it", "place it", "place order", "place the order", "place my order",
+    "place this order", "order it", "i confirm", "i approve", "i am sure", "i'm sure",
+    "haan", "han", "haanji", "bilkul", "theek hai", "thik hai", "kar do", "kardo", "kar dijiye",
+    "karo", "हाँ", "हां", "कर दो", "करो", "ठीक है", "बिल्कुल", "👍", "✅",
+}  # fmt: skip
+# Allowed next to a yes. On their own they mean nothing.
+FILLER = {
+    "please", "pls", "now", "thanks", "thank you", "and", "it", "order", "the order", "my order",
+    "this order", "ji", "bhai", "जी", "ऑर्डर",
+}  # fmt: skip
+LONGEST = 3  # Words in the longest phrase above.
+
+NEGATIONS = {
+    "no", "not", "never", "don't", "dont", "keep", "nahi", "nahin", "mat", "नहीं", "मत",
+}  # fmt: skip
+CANCEL = re.compile(r"\bcancel|रद्द|कैंसल|कैंसिल")
+REPLACE = re.compile(
+    r"\b(?:replace|switch|new cart|start over)\b|\b(?:empty|clear) (?:it|the cart|my cart)\b"
+)
+# Genie's own question. "Your cart is empty, shall I add it?" is a different one.
+REPLACE_QUESTION = re.compile(
+    r"\b(?:new|naya) cart\b|\b(?:empty|clear|replace)\b.*\bcart\b|\bcart khali\b"
+)
+
+NUMBER = re.compile(r"(?<!\d)(\d[\d,]{0,11}(?:\.\d{1,3})?)( ?k\b)?(?!\d)")
+
+CLAIM = re.compile(
+    r"\border(?:ed)?\b.{0,20}\b(?:placed|confirmed)\b"
+    r"|\b(?:placed|confirmed)\b.{0,15}\border\b"
+    r"|\border\b.{0,20}\bon (?:its|the) way\b"
+    r"|\bi(?:'ve| have)?(?: just)? ordered\b"
+    r"|\border\b.{0,20}\b(?:ho gaya|ho gayi|kar diya|kar di)\b"
+)
+# In the same sentence, these turn a claim into a plan or a denial.
+NO_CLAIM = re.compile(
+    r"n't\b|\b(?:not|no|nothing|never|yet|will|would|can|once|after|when|until|before|if|nahi)\b"
+)
+
+
+def _plain(message: str) -> str:
+    """Lower case, with one form for each letter and no emoji variations."""
+    text = unicodedata.normalize("NFKC", message).casefold().replace("’", "'")
+    return re.sub("[\ufe0f\U0001f3fb-\U0001f3ff]", "", text)
+
+
+def _words(message: str) -> list[str]:
+    return [word for word in re.split(r"[\s.,!।]+", _plain(message)) if word]
+
+
+def is_clear_yes(message: str) -> bool:
+    words = _words(message)
+    said_yes = False
+    while words:
+        for size in range(min(LONGEST, len(words)), 0, -1):
+            phrase = " ".join(words[:size])
+            if phrase in YES or phrase in FILLER:
+                said_yes = said_yes or phrase in YES
+                words = words[size:]
+                break
+        else:
+            return False  # Something else is in there: a change, a condition, a question.
+    return said_yes
+
+
+def _negated(message: str) -> bool:
+    return any(word in NEGATIONS for word in _words(message))
+
+
+def asks_to_cancel(message: str) -> bool:
+    return bool(CANCEL.search(_plain(message))) and not _negated(message)
+
+
+def asks_to_replace(text: str) -> bool:
+    """Whether Genie asks the user to give up the cart."""
+    questions = re.findall(r"[^.!?\n]*\?", _plain(text))
+    return any(REPLACE_QUESTION.search(question) for question in questions)
+
+
+def agrees_to_replace(message: str) -> bool:
+    """A yes to "Shall I start a new cart?"."""
+    asks_for_it = REPLACE.search(_plain(message)) and "?" not in message
+    return is_clear_yes(message) or (bool(asks_for_it) and not _negated(message))
+
+
+def stated_numbers(message: str) -> set[int]:
+    """Every number the user wrote in digits. "1,500" and "1.5k" are both 1500."""
+    return {
+        round(float(digits.replace(",", "")) * (1000 if thousands else 1))
+        for digits, thousands in NUMBER.findall(_plain(message))
+    }
+
+
+def claims_an_order(text: str) -> bool:
+    """Whether the model says that an order was placed. Only code can know that."""
+    sentences = re.split(r"[.!?\n]", _plain(text).replace("*", ""))
+    return any(CLAIM.search(s) and not NO_CLAIM.search(s) for s in sentences)

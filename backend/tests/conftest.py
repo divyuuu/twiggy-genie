@@ -17,9 +17,12 @@ import httpx2
 import pytest
 import uvicorn
 
+from tests.fake_model import FakeModel
+
 BACKEND = Path(__file__).resolve().parents[1]
 JWT_SECRET = "test-jwt-secret-that-is-at-least-32-characters"
 PUBLIC_HOST = "genie-test.onrender.com"
+LLM_KEY = "not-a-real-llm-key"
 DATABASE_URL = os.environ.get("TEST_DATABASE_URL", "postgresql://postgres@127.0.0.1:5432/postgres")
 
 if urlsplit(DATABASE_URL).hostname not in ("localhost", "127.0.0.1"):
@@ -28,6 +31,7 @@ if urlsplit(DATABASE_URL).hostname not in ("localhost", "127.0.0.1"):
 os.environ["DATABASE_URL"] = DATABASE_URL
 os.environ["JWT_SECRET"] = JWT_SECRET
 os.environ["RENDER_EXTERNAL_HOSTNAME"] = PUBLIC_HOST
+os.environ["GENIE_LLM_KEY"] = LLM_KEY
 
 
 def run_module(*args):
@@ -113,6 +117,18 @@ def geocoder(monkeypatch):
     monkeypatch.setattr(geocoding, "MIN_INTERVAL_SECONDS", 0)
     geocoding.cache.clear()
     return fake
+
+
+@pytest.fixture(autouse=True)
+def model(monkeypatch):
+    """No test may reach the real Claude API. Tests script the replies and read .requests."""
+    from app.agent import llm
+
+    fake = FakeModel()
+    monkeypatch.setattr(llm, "transport", httpx2.MockTransport(fake.handle))
+    yield fake
+    # The app catches every error from the model, so report ours here.
+    assert not fake.problems, fake.problems
 
 
 def error_code(response):
