@@ -91,4 +91,6 @@ Claude Code (Claude Opus 5.6) was used to:
 - **Teach our own code more Hindi words:** 6 ways to say yes, and words for allergens, such as "doodh" and "moongfali". Words for food that the data does not track, such as "machli" (fish), are still refused.
 - **Write the voice feature and 23 tests for it.** The words go into the message box and are not sent by themselves. The reason is safety: a misheard allergy cannot be undone by Genie, and a yes must follow the bill on the screen. One test makes sure that Genie stops reading before it listens, so it cannot hear itself say "yes".
 
-Voice was tested with a simulated microphone, not with real speech.
+Claude Code tested voice only with a simulated microphone. The author used it with real speech on an Android phone.
+
+In that conversation the author asked if one sentence was right, and it was not. Genie had saved a gluten allergy for all orders, as it should, but said that it was only "for this chat". One new instruction corrects this. Afterwards all evals ran again, and none of the 165 conversations had such a sentence.

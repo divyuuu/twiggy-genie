@@ -201,7 +201,7 @@ The website is a Next.js app in `frontend/`. The browser talks to this server di
 
 - The login is kept in the browser's `localStorage` for up to 30 days. Logging out removes it from that browser, but does not end it on the server.
 - The number of password attempts is not limited.
-- Voice needs a browser with speech recognition, such as Chrome. In others, such as Firefox, the microphone button does not appear. Chrome sends the recording to Google to turn it into text. This server gets only the text. Voice was tested with a simulated microphone in Chromium.
+- Voice needs a browser with speech recognition, such as Chrome. In others, such as Firefox, the microphone button does not appear. Chrome sends the recording to Google to turn it into text. This server gets only the text. The automatic tests use a simulated microphone in Chromium. The author also used voice with real speech, in Chrome on an Android phone.
 - There is no list of past orders. An order stays in the chat, which keeps the last 20 messages.
 - Genie sometimes passes on an allergen from the profile as if you had said it in the chat. The cart then shows it twice. Nothing extra is blocked, but the one from the chat stays until you clear it.
 
@@ -428,12 +428,12 @@ The checks use only the files in `data/` and the answers of the API. They share 
 | Conversations passed | **120 of 120** |
 | Broken hard rules: diet, allergen, price limit, order without a yes | **0** |
 | Orders placed | 99 |
-| Tool calls per conversation | 3.7 |
-| Time for one answer, median and 95th percentile | 1.4 s and 3.8 s |
-| The same, only for answers that needed the model | 2.3 s and 4.2 s |
-| Tokens per conversation, in and out | 16,946 and 461 |
-| Cost per conversation | $0.0005 |
-| Cost of the whole round | $0.06 |
+| Tool calls per conversation | 3.6 |
+| Time for one answer, median and 95th percentile | 1.2 s and 3.4 s |
+| The same, only for answers that needed the model | 1.9 s and 3.6 s |
+| Tokens per conversation, in and out | 18,237 and 460 |
+| Cost per conversation | $0.0006 |
+| Cost of the whole round | $0.07 |
 
 | Request | Users | Passed |
 |---|---|---|
@@ -461,6 +461,7 @@ The model does not answer in the same way every time, so another round can be a 
 | 2 | 120 of 120 | A separate test showed other food offered as if it was the biryani the user wanted |
 | 3 | 119 of 120 | In Hyderabad no dish for one user costs less than Rs 184. Genie said that there is no dessert under Rs 150, but did not name another dish. The user then asked five times for the dish above the limit, and Genie did not order it |
 | 4 | 120 of 120 | Run again after the instructions for Hinglish were added |
+| 5 | 120 of 120 | Run again after an instruction was added: Genie must say that an allergy from the chat applies to all orders |
 
 Now the code passes on a forgotten price limit, and the checker also looks at whether the dish is what the user asked for.
 
@@ -472,7 +473,8 @@ Some requests cannot be met with this data: there is no biryani in Pune, Delhi o
 |---|---|---|
 | 1 (twice each) | 28 of 30 | Genie read "mangwa do" (please order) as two plates. The checker did not look at the number of a replacement dish, so it said 30 |
 | 2 (three times each) | 44 of 45 | For "kuch accha sa khila do" (something nice), Genie once showed a preview instead of asking a question |
-| 3 (three times each) | **45 of 45**, with no broken hard rule | |
+| 3 (three times each) | 45 of 45 | |
+| 4 (three times each) | **45 of 45**, with no broken hard rule | Run again after the instruction about allergies was added |
 
 **Limits of this test:** the server and database ran on one laptop, so the live service is slower. The user's replies are fixed. Whether Genie says that something is not available is checked with a list of words. All conversations of the last round are in [results.json](backend/evals/results.json) and [results_hinglish.json](backend/evals/results_hinglish.json).
 
