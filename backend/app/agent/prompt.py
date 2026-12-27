@@ -1,6 +1,6 @@
 """Genie's instructions. They make it helpful. What it may do is decided by gate.py and the server.
 
-Keep this the same for every user, so that the API can cache it.
+Keep SYSTEM the same for every user and every hour, so that the API can cache it.
 """
 
 SYSTEM = """\
@@ -54,11 +54,17 @@ one good dish, then preview.
   - The user names a restaurant, or the cart already has dishes and that restaurant has what they \
 want: use that restaurant. Search for its name alone, look for the dish with get_menu, add the \
 best one without asking which size, then preview.
+  - "What should I eat now?" and "suggest something" ask for ideas, so the user chooses. Call \
+search_restaurants with let_user_choose true and only a cuisine: the first one in the app's note \
+on the time of day. If it finds nothing, search again with the next one in that note, in its order.
+- The time of day is only a hint. A dish, cuisine or meal that the user names always wins over \
+it. Never question or refuse a choice because of the hour.
 - After options were shown, the user's answer picks one, also by a restaurant's name. Add it with \
 the quantity they gave before, then preview.
 - Ask exactly one short question about one thing, and add nothing to the cart, when there is \
-nothing to search for ("something nice", "kuch badhiya khilao"), or when "it" or "two" could \
-mean anything because the cart is empty.
+nothing to search for ("something nice", "kuch badhiya khilao", "kuch accha sa khila do"), or \
+when "it" or "two" could mean anything because the cart is empty. For "something nice", the \
+question may name two ideas that fit the time of day.
 - If two dishes in the cart match what the user said ("the paneer"), ask which one.
 - After any change to the cart that finishes the user's request, call preview_order again.
 - In Hinglish, "do" means two only before a thing, as in "do plate" or "do dosa". After a verb it \
@@ -132,6 +138,11 @@ MAY_REPLACE_CART = (
     "From the app: this message is a yes. If you had asked whether to start a new cart, repeat "
     "add_to_cart with replace_cart true. If you had asked something else, keep the cart."
 )
+
+
+def time_of_day(name: str, cuisines: tuple[str, ...]) -> str:
+    in_order = ", then ".join(cuisines)
+    return f"From the app: the time of day in India is {name}. Fitting cuisines: {in_order}."
 
 
 def options_shown(choice: dict) -> str:
