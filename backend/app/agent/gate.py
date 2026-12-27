@@ -6,14 +6,7 @@ the model, a tool or the browser says can change its answer.
 
 from dataclasses import dataclass
 
-from app.agent.approval import (
-    agrees_to_replace,
-    asks_to_cancel,
-    is_clear_yes,
-    picked_option,
-    stated_numbers,
-)
-from app.agent.options import SEARCH
+from app.agent.approval import agrees_to_replace, asks_to_cancel, is_clear_yes, stated_numbers
 from app.agent.store import Question
 from app.core.errors import AppError
 
@@ -40,21 +33,6 @@ class Gate:
         if not self.order_is_approved or self.question.kind != "approval":
             return {}
         return {f"approve_{name}": True for name in self.question.approvals}
-
-    @property
-    def choice(self) -> dict | None:
-        """The options that the user has just seen."""
-        return self.question.choice if self.question else None
-
-    @property
-    def chosen(self) -> dict | None:
-        """The option that the user tapped, or picked in plain words like "the first one"."""
-        if self.choice is None:
-            return None
-        options = self.choice["options"]
-        best = next(i for i, option in enumerate(options) if option["recommended"])
-        position = picked_option(self.text, len(options), best)
-        return None if position is None else options[position]
 
     @property
     def cart_may_be_replaced(self) -> bool:
@@ -84,12 +62,7 @@ class Gate:
         if tool == "add_to_cart" and arguments.get("replace_cart"):
             # Without this, the server answers DIFFERENT_RESTAURANT and Genie has to ask first.
             return arguments | {"replace_cart": self.cart_may_be_replaced}
-        if tool == "preview_order" and self.choice and self.choice["max_total"] is not None:
-            # The user stated this limit before they saw the options.
-            current_limit = self.choice["max_total"]
-            if arguments.get("max_total") is None:
-                arguments = arguments | {"max_total": current_limit}
-        if tool in ("preview_order", SEARCH) and arguments.get("max_total") is not None:
+        if tool == "preview_order" and arguments.get("max_total") is not None:
             self._check_limit(arguments["max_total"], current_limit)
         return arguments
 

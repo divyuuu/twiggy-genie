@@ -127,25 +127,13 @@ curl -N -X POST https://twiggy-genie-980j.onrender.com/api/genie/messages \
 | `text` | `text`: the next piece of the answer |
 | `tool_start`, `tool_result` | `id`, `tool`, then `input` or `ok` and `output` |
 | `cart` | The whole cart, after every change |
-| `options` | Up to 3 restaurants to choose from: a `choice_id`, and for each one the dish, price, rating and delivery time |
 | `preview` | What would be ordered, with its `confirmation_id` |
 | `approval` | A second yes is needed: `confirmation_id`, `approvals`, `total`, `budget` |
 | `order` | An order that was placed, tracked or cancelled |
 | `error` | `code`, `message` |
-| `done` | The answer is saved. `waiting_for` is what the Confirm button or a tap on an option has to send, or null |
+| `done` | The answer is saved. `waiting_for` is what the Confirm button has to send, or null |
 
 Genie runs on Claude Haiku 5.5. It is a real MCP client of `/mcp`, uses the user's own token, and never calls the ordering code or the database for an order. The conversation is kept on the server, so the browser sends only the new message.
-
-### Who chooses the restaurant
-
-For "I want noodles", Genie does not pick a restaurant. It shows up to 3 options from different restaurants, marks one as recommended with the reason, and changes nothing in the cart.
-
-- **The cards are data, not model text.** The model only marks the search as the user's choice. Our code builds the cards from the search result, which has already applied the diet, allergens, price limit and delivery time.
-- **The answer** is a tap (`POST /api/genie/choose`) or words such as "the first one". Our code then adds that dish, with the quantity and the price limit the user already gave, and shows the preview. A tap on older options is refused.
-- **Nothing happens before the answer.** The options end the turn in code, so any other call of the model does not run.
-- **Genie picks by itself** when the user names a restaurant, leaves it to Genie ("the cheapest", "you pick", "order something spicy under 300"), or only one restaurant matches.
-
-In 48 test conversations with the real model, 16 kinds of request three times each, Genie did the right one of these in all 48. Two earlier rounds, with 42 and 47 right, led to clearer instructions.
 
 ### How an order is approved
 
@@ -174,11 +162,11 @@ In 26 test conversations with the real model, each one cost about $0.0009, and t
 
 ### The website
 
-<img src="docs/screenshots/web-options-phone.png" alt="Three restaurants with noodles as cards, one of them recommended because of its price" width="240"> <img src="docs/screenshots/web-bill-phone.png" alt="Genie on a phone: the steps it took, and the preview as a paper bill with a Confirm button" width="240"> <img src="docs/screenshots/web-approval-phone.png" alt="An order above the budget asks a second time before it is placed" width="240"> <img src="docs/screenshots/web-order-phone.png" alt="The placed order with its status and a Cancel button" width="240">
+<img src="docs/screenshots/web-bill-phone.png" alt="Genie on a phone: the steps it took, and the preview as a paper bill with a Confirm button" width="240"> <img src="docs/screenshots/web-approval-phone.png" alt="An order above the budget asks a second time before it is placed" width="240"> <img src="docs/screenshots/web-order-phone.png" alt="The placed order with its status and a Cancel button" width="240">
 
 - **Sign up or try the demo.** "Try the demo" makes a fresh user without a login: vegetarian, no peanuts, Bengaluru, a budget of Rs 500.
 - **Profile.** Diet, allergens, budget and address. The browser asks for your location only after you press "Use my location".
-- **Chat.** Each step appears while Genie works, in plain words. When several restaurants match, you tap one of up to three cards. The preview is a bill with a Confirm button, and a large order or one above the budget shows a second question.
+- **Chat.** Each step appears while Genie works, in plain words. The preview is a bill with a Confirm button, and a large order or one above the budget shows a second question.
 - **Cart.** Always visible on a laptop, and one tap away on a phone. Each allergen you mentioned in the chat is a chip that only you can clear.
 - **Tracking.** The order card follows the status until the food is delivered. It can be cancelled until the restaurant starts preparing.
 
@@ -222,7 +210,6 @@ The user's messages, and the results of the tools. That includes the delivery ad
 | `GET /api/orders/{id}` | User token | Status, dishes, total and address |
 | `POST /api/orders/{id}/cancel` | User token | Cancel, before the restaurant starts preparing |
 | `POST /api/genie/messages` | User token | Send `message` to Genie. Streams the answer |
-| `POST /api/genie/choose` | User token | A tap on an option: `choice_id` and `dish_id`. Adds the dish and streams the preview |
 | `POST /api/genie/confirm` | User token | The Confirm button: `confirmation_id`, and `approve` with the `approvals` of an approval card. Streams the answer |
 | `GET /api/genie/chat` | User token | This user's last 20 messages with their answers, and what Genie is waiting for |
 

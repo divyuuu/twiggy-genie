@@ -1,10 +1,8 @@
 """One turn: the user's message, what Genie does about it, and what is saved.
 
-There are three kinds. After a clear yes, or the Confirm button, our own code places the order.
-After a tap on an option, or "the first one", it adds that dish and shows the preview. The model is
-not asked in either case. For everything else it may use the tools, and gate.py checks every call.
-A preview and a choice of options always end the turn, so the user sees them before anything else
-can happen.
+There are two kinds. After a clear yes, or the Confirm button, our own code places the order and
+the model is not asked. For everything else the model may use the tools, and gate.py checks every
+call. A preview always ends the turn, so the user sees it before anything else can happen.
 """
 
 from __future__ import annotations
@@ -17,7 +15,7 @@ from typing import TYPE_CHECKING
 
 from mcp import Client
 
-from app.agent import llm, mcp_client, options, prompt, store, texts
+from app.agent import llm, mcp_client, prompt, store, texts
 from app.agent.approval import asks_to_replace, claims_an_order
 from app.agent.gate import Gate
 from app.agent.mcp_client import PLACE_ORDER, ToolResult, refusal
@@ -61,8 +59,6 @@ class Turn:
         self._cart_is_due = False
         self._claimed_an_order = False
         self._other_restaurant = False
-        self._added_a_dish = False
-        self._choice: dict | None = None
 
     async def run(self) -> None:
         """Never raises, and always ends the stream. A lost browser does not stop it."""
@@ -73,8 +69,6 @@ class Turn:
             ):
                 if self._gate.order_is_approved:
                     await self._place_order()
-                elif option := self._gate.chosen:
-                    await self._add_the_choice(option)
                 else:
                     await self._chat()
         except Exception as error:  # A timeout too.
@@ -140,39 +134,6 @@ class Turn:
         else:
             self._say(texts.not_placed(result.message))
 
-    # After the user picked one of the options.
-
-    async def _add_the_choice(self, option: dict) -> None:
-        dish_id, quantity = option["dish_id"], self._gate.choice["quantity"]
-        note = prompt.option_chosen(dish_id, quantity)
-        self._transcript.append({"role": "system", "content": note})
-        arguments = {"dish_id": dish_id, "quantity": quantity}
-        if await self._may_start_a_new_cart(option):
-            arguments["replace_cart"] = True
-        added = await self._call("add_to_cart", arguments)
-        if added.code == "DIFFERENT_RESTAURANT":
-            self._question = Question("replace_cart")
-            self._say(texts.START_A_NEW_CART)
-        elif not added.ok:
-            self._say(texts.not_added(added.message))
-        else:
-            limit = self._gate.choice["max_total"]
-            shown = await self._call("preview_order", {} if limit is None else {"max_total": limit})
-            if shown.ok:
-                self._ask_to_order(shown.output)
-            else:
-                self._say(texts.no_preview(shown.message))
-        if self._cart_is_due:
-            await self._show_cart()
-
-    async def _may_start_a_new_cart(self, option: dict) -> bool:
-        """Only if the options said so, and the cart is still from that restaurant."""
-        warned = self._gate.choice["cart_restaurant"]
-        if warned is None or warned["id"] == option["restaurant"]["id"]:
-            return False
-        cart = await mcp_client.call(self._mcp, "view_cart", {})
-        return cart.ok and cart.output["restaurant"] == warned
-
     # The three questions that a yes can answer with an order.
 
     def _ask_to_order(self, preview: dict) -> None:
@@ -234,8 +195,6 @@ class Turn:
             notes.append(prompt.PREVIEW_NOT_APPROVED)
         if self._gate.cart_may_be_replaced:
             notes.append(prompt.MAY_REPLACE_CART)
-        if self._gate.choice:
-            notes.append(prompt.options_shown(self._gate.choice))
         return notes
 
     async def _handle(self, message: Message) -> bool:
@@ -261,7 +220,7 @@ class Turn:
         limit = settings.genie_max_tool_calls
         try:
             for call in calls:
-                if preview or self._choice or self._calls_of_the_model == limit:
+                if preview or self._calls_of_the_model == limit:
                     break
                 self._calls_of_the_model += 1
                 result = await self._call_if_allowed(call.name, call.input)
@@ -276,36 +235,23 @@ class Turn:
             self._correct_a_false_claim()
             self._ask_to_order(preview)
             return False
-        if self._choice:
-            self._correct_a_false_claim()
-            self._question = Question("choice", choice=self._choice)
-            self._show_card("options", self._choice)
-            self._say(texts.options(self._choice))
-            return False
         if self._calls_of_the_model == limit:
             self._say(texts.TOO_MANY_CALLS)
             return False
         return True
 
     async def _call_if_allowed(self, tool: str, arguments: dict) -> ToolResult:
-        cart = {"max_total": None}
-        wish = None
-        if arguments.get("max_total") is not None or arguments.get("let_user_choose"):
-            seen = await mcp_client.call(self._mcp, "view_cart", {})
-            if not seen.ok:
-                return await self._call(tool, arguments, refused=seen)
-            cart = seen.output
+        current_limit = None
+        if tool == "preview_order" and arguments.get("max_total") is not None:
+            cart = await mcp_client.call(self._mcp, "view_cart", {})
+            if not cart.ok:
+                return await self._call(tool, arguments, refused=cart)
+            current_limit = cart.output["max_total"]
         try:
-            arguments = self._gate.check(tool, arguments, cart["max_total"])
-            if tool == options.SEARCH:
-                arguments, wish = options.split(arguments, cart["max_total"])
+            arguments = self._gate.check(tool, arguments, current_limit)
         except AppError as error:
             return await self._call(tool, arguments, refused=refusal(error))
-        result = await self._call(tool, arguments)
-        if wish and result.ok and not self._added_a_dish:
-            query = arguments.get("query", "")
-            self._choice = options.build(result.output, query, wish, cart)
-        return result
+        return await self._call(tool, arguments)
 
     def _correct_a_false_claim(self) -> None:
         if self._claimed_an_order and not self._shows("order"):
@@ -332,7 +278,6 @@ class Turn:
             self._cart_is_due = True  # The cart shows both, and they are saved even on an error.
         if tool == "add_to_cart":
             self._other_restaurant = result.code == "DIFFERENT_RESTAURANT"
-            self._added_a_dish = self._added_a_dish or result.ok
         if result.ok and tool in ("add_to_cart", "update_cart_item", "view_cart"):
             self._send_cart(result.output)
         elif result.ok and tool == "preview_order":

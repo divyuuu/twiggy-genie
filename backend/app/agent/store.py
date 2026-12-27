@@ -9,7 +9,6 @@ from sqlalchemy import Select, delete, select
 from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.agent import options
 from app.core.config import settings
 from app.core.db import new_session
 from app.core.errors import AppError
@@ -24,25 +23,14 @@ BUSY_MARGIN_SECONDS = 60
 
 @dataclass(frozen=True)
 class Question:
-    """What Genie asked last: "order", "approval", "replace_cart" or "choice"."""
+    """What Genie asked last: "order", "approval" or "replace_cart"."""
 
     kind: str
     confirmation_id: str | None = None
     approvals: tuple[str, ...] = ()
-    # The options on the cards. See options.build.
-    choice: dict | None = None
-
-    def position(self, choice_id: str, dish_id: str) -> int | None:
-        """Where this dish is among the open options, or None if it is not one of them."""
-        if self.choice is None or self.choice["choice_id"] != choice_id:
-            return None
-        dishes = [option["dish_id"] for option in self.choice["options"]]
-        return dishes.index(dish_id) if dish_id in dishes else None
 
     def for_the_browser(self) -> dict | None:
-        """What the Confirm button, or a tap on an option, has to send back."""
-        if self.choice is not None:
-            return {"kind": self.kind, "choice_id": self.choice["choice_id"]}
+        """What the Confirm button has to send back."""
         if self.confirmation_id is None:
             return None
         return {
@@ -62,16 +50,12 @@ class Opening:
 
 
 async def begin(
-    session: AsyncSession,
-    user_id: uuid.UUID,
-    pressed: Question | None = None,
-    tapped: tuple[str, str] | None = None,
+    session: AsyncSession, user_id: uuid.UUID, pressed: Question | None = None
 ) -> Opening:
     """Start a turn, and take the open question out of the database.
 
     Taking it out means that one yes can never count twice. pressed is what the Confirm button
-    sent. It must be exactly the question that is open. tapped is a choice_id and a dish_id, and
-    must be one of the open options. The caller commits.
+    sent. It must be exactly the question that is open. The caller commits.
     """
     new_row = insert(GenieChat).values(user_id=user_id, approvals=[])
     await session.execute(new_row.on_conflict_do_nothing())
@@ -90,9 +74,7 @@ async def begin(
             "This preview is not waiting for a yes any more.",
             "If it was already confirmed, the order is in the chat. If not, ask for a new preview.",
         )
-    if tapped is not None and (question is None or question.position(*tapped) is None):
-        raise options.closed()
-    chat.question = chat.confirmation_id = chat.choice = None
+    chat.question = chat.confirmation_id = None
     chat.approvals = []
     chat.busy_until = now + timedelta(seconds=settings.genie_turn_seconds + BUSY_MARGIN_SECONDS)
     return Opening(question, chat.last_order_id, await _history(session, user_id))
@@ -107,7 +89,6 @@ async def finish(
         chat.question = question.kind if question else None
         chat.confirmation_id = question.confirmation_id if question else None
         chat.approvals = list(question.approvals) if question else []
-        chat.choice = question.choice if question else None
         chat.last_order_id = last_order_id
         chat.busy_until = None
         session.add(message)
@@ -147,7 +128,7 @@ def storable(value: object) -> object:
 def _question(chat: GenieChat) -> Question | None:
     if chat.question is None:
         return None
-    return Question(chat.question, chat.confirmation_id, tuple(chat.approvals), chat.choice)
+    return Question(chat.question, chat.confirmation_id, tuple(chat.approvals))
 
 
 def _newest(user_id: uuid.UUID) -> Select[tuple[GenieMessage]]:

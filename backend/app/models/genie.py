@@ -13,9 +13,7 @@ class GenieChat(Base):
 
     __tablename__ = "genie_chats"
     __table_args__ = (
-        CheckConstraint(
-            "question IN ('order', 'approval', 'replace_cart', 'choice')", name="question"
-        ),
+        CheckConstraint("question IN ('order', 'approval', 'replace_cart')", name="question"),
     )
 
     user_id: Mapped[uuid.UUID] = mapped_column(
@@ -27,8 +25,6 @@ class GenieChat(Base):
     confirmation_id: Mapped[str | None] = mapped_column(Text)
     # What "approval" asks for: over_budget, high_value or both.
     approvals: Mapped[list[str]] = mapped_column(ARRAY(Text), default=list)
-    # The options that "choice" is about, as the user saw them, with the quantity and the limit.
-    choice: Mapped[dict | None] = mapped_column(JSONB(none_as_null=True))
     last_order_id: Mapped[str | None] = mapped_column(Text)
     # A time and not a flag, so that a crash cannot lock the user out.
     busy_until: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))

@@ -3,8 +3,8 @@
 /** Connects the chat on the screen with the backend. The server's version always wins. */
 import { useCallback, useEffect, useRef, useState } from "react";
 import { ApiError, codeOf, get, messageOf, send, stream } from "@/lib/api";
-import { type Action, EMPTY, PICKED, reduce, sameQuestion } from "@/lib/chat";
-import type { Cart, Choice, Question, SavedChat } from "@/lib/types";
+import { type Action, EMPTY, reduce, sameQuestion } from "@/lib/chat";
+import type { Cart, Question, SavedChat } from "@/lib/types";
 
 const POLL_MS = 2_000;
 
@@ -99,8 +99,7 @@ export function useGenie() {
       setNotice({ text: messageOf(error) });
     }
     // The chat on this screen is behind the one on the server.
-    const isBehind = ["BUSY", "CONFIRMATION_INVALID", "CHOICE_CLOSED"].includes(code ?? "");
-    if (isBehind) await load();
+    if (code === "BUSY" || code === "CONFIRMATION_INVALID") await load();
     if (code === "PROFILE_INCOMPLETE") setNeedsProfile(true);
   }
 
@@ -116,14 +115,6 @@ export function useGenie() {
     if (answering || !open || !sameQuestion(open, question)) return;
     const body = { confirmation_id: open.confirmation_id, approve: open.approvals };
     await answer("/api/genie/confirm", body, "Confirm", false);
-  }
-
-  async function choose(choice: Choice, dishId: string) {
-    const { answering, choiceId } = current.current;
-    const position = choice.options.findIndex((option) => option.dish_id === dishId);
-    if (answering || choice.choice_id !== choiceId || position === -1) return;
-    const body = { choice_id: choiceId, dish_id: dishId };
-    await answer("/api/genie/choose", body, PICKED[position], false);
   }
 
   async function clearAllergen(allergen: string) {
@@ -150,7 +141,6 @@ export function useGenie() {
     needsProfile,
     sendMessage,
     confirm,
-    choose,
     clearAllergen,
     reload,
   };

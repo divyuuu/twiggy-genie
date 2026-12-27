@@ -91,43 +91,17 @@ export type Order = {
   cancelled_at: string | null;
 };
 
-export type Option = {
-  dish_id: string;
-  name: string;
-  veg_type: string;
-  price: number;
-  rating: number;
-  eta_minutes: number;
-  restaurant: { id: string; name: string };
-  recommended: boolean;
-  reason: string | null;
-};
-
-/** Several restaurants have what the user wants. They choose one, with a tap or in words. */
-export type Choice = {
-  choice_id: string;
-  quantity: number;
-  max_total: number | null;
-  /** The cart has dishes from here. Choosing another restaurant starts a new cart. */
-  cart_restaurant: { id: string; name: string } | null;
-  options: Option[];
-};
-
 export type Card =
-  | { type: "options"; data: Choice }
   | { type: "preview"; data: Preview }
   | { type: "approval"; data: ApprovalNeeded }
   | { type: "order"; data: Order };
 
-/** Exactly what the Confirm button has to send back. */
+/** What Genie is waiting for: exactly what the Confirm button has to send back. */
 export type Question = {
   kind: "order" | "approval";
   confirmation_id: string;
   approvals: Approval[];
 };
-
-/** What Genie is waiting for after an answer. */
-export type Waiting = Question | { kind: "choice"; choice_id: string } | null;
 
 export type ErrorBody = {
   code: string;
@@ -143,16 +117,15 @@ export type GenieEvent =
   | { name: "tool_start"; data: { id: number; tool: string; input: ToolOutput } }
   | { name: "tool_result"; data: { id: number; tool: string; ok: boolean; output: ToolOutput } }
   | { name: "cart"; data: Cart }
-  | { name: "options"; data: Choice }
   | { name: "preview"; data: Preview }
   | { name: "approval"; data: ApprovalNeeded }
   | { name: "order"; data: Order }
   | { name: "error"; data: { code: string; message: string } }
-  | { name: "done"; data: { waiting_for: Waiting } };
+  | { name: "done"; data: { waiting_for: Question | null } };
 
 /** GET /api/genie/chat */
 export type SavedChat = {
   messages: { text: string; reply: string; card: Card | null }[];
-  waiting_for: Waiting;
+  waiting_for: Question | null;
   busy: boolean;
 };

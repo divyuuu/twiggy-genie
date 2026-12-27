@@ -1,25 +1,22 @@
 import * as m from "motion/react-m";
 import { ApprovalCard } from "@/components/genie/approval-card";
 import { Bill } from "@/components/genie/bill";
-import { OptionsCard } from "@/components/genie/options-card";
 import { OrderCard } from "@/components/genie/order-card";
 import { Steps } from "@/components/genie/steps";
 import { Button } from "@/components/ui/button";
-import { type Chat, openChoice, openQuestion, parts, type Turn } from "@/lib/chat";
+import { type Chat, openQuestion, parts, type Turn } from "@/lib/chat";
 import { rupees } from "@/lib/format";
-import type { Choice, Question } from "@/lib/types";
+import type { Question } from "@/lib/types";
 
 type Props = {
   chat: Chat;
   turn: Turn;
   onConfirm: (question: Question) => void;
-  onChoose: (choice: Choice, dishId: string) => void;
   onSend: (text: string) => void;
 };
 
 /** One message of the user, and everything Genie did and said about it. */
-export function TurnView(props: Props) {
-  const { chat, turn } = props;
+export function TurnView({ chat, turn, onConfirm, onSend }: Props) {
   const isLast = turn === chat.turns.at(-1);
   const isOpen = isLast && chat.answering;
   return (
@@ -36,18 +33,14 @@ export function TurnView(props: Props) {
       )}
       {parts(turn).map((part, index) =>
         "steps" in part ? (
-          <Steps
-            key={index}
-            steps={part.steps}
-            showDishes={isLast && turn.card?.type !== "options"}
-          />
+          <Steps key={index} steps={part.steps} showDishes={isLast} />
         ) : (
           <p key={index} className="text-lg leading-relaxed wrap-anywhere whitespace-pre-wrap">
             {part.text}
           </p>
         ),
       )}
-      <CardOf {...props} isLast={isLast} isOpen={isOpen} />
+      <CardOf chat={chat} turn={turn} isLast={isLast} isOpen={isOpen} onConfirm={onConfirm} onSend={onSend} />
       {isOpen && !turn.card && <Thinking />}
     </li>
   );
@@ -59,7 +52,6 @@ function CardOf({
   isLast,
   isOpen,
   onConfirm,
-  onChoose,
   onSend,
 }: Props & { isLast: boolean; isOpen: boolean }) {
   const { card } = turn;
@@ -67,20 +59,6 @@ function CardOf({
   const confirm = () => question && onConfirm(question);
   const state = question ? "open" : isOpen ? "waiting" : "closed";
 
-  if (card?.type === "options") {
-    const choice = openChoice(chat, turn);
-    if (!isLast) {
-      const places = card.data.options.map((option) => option.restaurant.name);
-      return <p className="text-muted-foreground">Options were {places.join(", ")}</p>;
-    }
-    return (
-      <OptionsCard
-        choice={card.data}
-        state={choice ? "open" : isOpen ? "waiting" : "closed"}
-        onChoose={(dishId) => choice && onChoose(choice, dishId)}
-      />
-    );
-  }
   if (card?.type === "preview") {
     if (!isLast) {
       const count = card.data.items.reduce((sum, item) => sum + item.quantity, 0);

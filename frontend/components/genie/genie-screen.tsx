@@ -78,7 +78,6 @@ export function GenieScreen() {
                   chat={chat}
                   turn={turn}
                   onConfirm={(question) => void genie.confirm(question)}
-                  onChoose={(choice, dishId) => void genie.choose(choice, dishId)}
                   onSend={(text) => void genie.sendMessage(text)}
                 />
               ))}
