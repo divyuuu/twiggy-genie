@@ -39,6 +39,38 @@ def preview(shown: dict) -> str:
     )
 
 
+def options(choice: dict) -> str:
+    lines = [
+        f"{number}. {option['name']} from {option['restaurant']['name']}: "
+        f"{rupees(option['price'])}, rated {option['rating']}, "
+        f"about {_minutes(option['eta_minutes'])}"
+        + (f" (recommended: {option['reason'].lower()})" if option["recommended"] else "")
+        for number, option in enumerate(choice["options"], start=1)
+    ]
+    if choice["cart_restaurant"]:
+        lines.append(
+            f"Your cart has dishes from {choice['cart_restaurant']['name']}. "
+            "Choosing another restaurant starts a new cart."
+        )
+    lines = "\n".join(lines)
+    return f"Here are your options:\n{lines}\n\nWhich one would you like?"
+
+
+# What a tap on an option says in the chat. approval.picked_option understands the same words.
+PICKED = ("The first one", "The second one", "The third one")
+START_A_NEW_CART = (
+    "Your cart already has dishes from another restaurant. Shall I empty it and start a new cart?"
+)
+
+
+def not_added(message: str) -> str:
+    return f"I could not add it to your cart. {message}"
+
+
+def no_preview(message: str) -> str:
+    return f"It is in your cart, but I cannot show a preview. {message}"
+
+
 def approval(total: int, budget: int | None, approvals: list[str]) -> str:
     reasons = {
         "over_budget": f"above your budget of {rupees(budget or 0)}",

@@ -15,6 +15,7 @@ import httpx2
 from mcp import Client
 from mcp.client.streamable_http import streamable_http_client
 
+from app.agent import options
 from app.core.errors import AppError, describe_crash
 from app.mcp.server import mcp_app
 
@@ -62,11 +63,12 @@ async def connect(token: str) -> AsyncIterator[Client]:
 
 async def tools_for_the_model(client: Client) -> list[dict]:
     """The server's own descriptions, so the rules are written in one place."""
-    return [
+    tools = [
         {"name": tool.name, "description": tool.description, "input_schema": tool.input_schema}
         for tool in (await client.list_tools()).tools
         if tool.name != PLACE_ORDER
     ]
+    return [options.for_the_model(t) if t["name"] == options.SEARCH else t for t in tools]
 
 
 async def call(client: Client, tool: str, arguments: dict) -> ToolResult:

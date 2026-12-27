@@ -21,7 +21,8 @@ class GenieChat(Base):
     )
     # Set only when the question was the last thing the user saw. The next message clears it.
     question: Mapped[str | None] = mapped_column(Text)
-    # The preview that "order" and "approval" are about.
+    # The preview that "order" and "approval" are about. Without a question, it is the choice_id of
+    # the options that are open. The options themselves are the card of the latest message.
     confirmation_id: Mapped[str | None] = mapped_column(Text)
     # What "approval" asks for: over_budget, high_value or both.
     approvals: Mapped[list[str]] = mapped_column(ARRAY(Text), default=list)

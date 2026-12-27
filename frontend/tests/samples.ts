@@ -1,5 +1,5 @@
 /** Backend answers for the tests: one real dish from the dataset, D0001 at R001. */
-import type { Approval, Cart, Order, Preview, Question, SavedChat } from "@/lib/types";
+import type { Approval, Cart, Choice, Order, Preview, Question, SavedChat } from "@/lib/types";
 
 export const cart = (change: Partial<Cart> = {}): Cart => ({
   restaurant: { id: "R001", name: "Chaat Hub 1" },
@@ -68,6 +68,29 @@ export const SUMMARY =
 export const SECOND_QUESTION =
   "Not placed yet. The total is Rs 686, which is above your budget of Rs 500. " +
   "Do you still want it? Say yes again, or press Confirm.";
+
+/** Three options, with made-up numbers. The second one is recommended. */
+export const choice = (change: Partial<Choice> = {}): Choice => ({
+  choice_id: "choice-1",
+  quantity: 2,
+  max_total: null,
+  cart_restaurant: null,
+  options: [1, 2, 3].map((number) => ({
+    dish_id: `D000${number}`,
+    name: "Veg Hakka Noodles",
+    veg_type: "veg",
+    price: 200 + number,
+    rating: number === 2 ? 4.8 : 4.1,
+    eta_minutes: 30 + number,
+    restaurant: { id: `R00${number}`, name: `Chaat Hub ${number}` },
+    recommended: number === 2,
+    reason: number === 2 ? "Highest rated" : null,
+  })),
+  ...change,
+});
+export const OPTIONS_TEXT =
+  "Here are your options:\n1. Veg Hakka Noodles from Chaat Hub 1: Rs 201\n\n" +
+  "Which one would you like?";
 
 export const saved = (change: Partial<SavedChat> = {}): SavedChat => ({
   messages: [],

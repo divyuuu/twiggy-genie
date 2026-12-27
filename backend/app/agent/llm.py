@@ -126,7 +126,7 @@ async def reply(
             message = await stream.get_final_message()
         if message.stop_reason is None:
             raise ConnectionError("the reply was cut off")
-        cost = _cost(message.usage)
+        cost = price_of(message.usage)
         return message
     except Exception as error:
         sdk = await load_sdk()
@@ -152,7 +152,8 @@ def _highest_cost(request: dict) -> int:
     return _total(prompt_tokens, prompt_tokens * price.cache_write + MAX_TOKENS * price.output)
 
 
-def _cost(usage: Usage) -> int:
+def price_of(usage: Usage) -> int:
+    """What a reply cost, in millionths of a dollar."""
     price = _price()
     written = usage.cache_creation_input_tokens or 0
     read = usage.cache_read_input_tokens or 0

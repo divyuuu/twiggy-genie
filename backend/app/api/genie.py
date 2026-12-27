@@ -7,7 +7,7 @@ from uuid import UUID
 from fastapi import APIRouter, Request
 from pydantic import BaseModel, ConfigDict, StringConstraints
 
-from app.agent import limits, store
+from app.agent import limits, store, texts
 from app.agent.store import Opening, Question
 from app.agent.stream import EventResponse
 from app.agent.turn import Turn
@@ -40,6 +40,13 @@ class ConfirmIn(BaseModel):
     approve: list[Literal["over_budget", "high_value"]] = []
 
 
+class ChoiceIn(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    choice_id: str
+    dish_id: str
+
+
 @router.post("/messages")
 async def send_message(
     body: MessageIn, request: Request, bearer: Bearer, profile: CurrentProfile, session: Session
@@ -61,6 +68,17 @@ async def confirm(
     return await _start(
         session, bearer.credentials, profile.user_id, "Confirm", opening, pressed=True
     )
+
+
+@router.post("/choose")
+async def choose(
+    body: ChoiceIn, bearer: Bearer, profile: CurrentProfile, session: Session
+) -> EventResponse:
+    """A tap on one of the options. It never needs the model, so no usage limit applies."""
+    tapped = (body.choice_id, body.dish_id)
+    opening = await store.begin(session, profile.user_id, tapped=tapped)
+    text = texts.PICKED[opening.question.position(*tapped)]
+    return await _start(session, bearer.credentials, profile.user_id, text, opening)
 
 
 @router.get("/chat")

@@ -6,7 +6,16 @@ import pytest
 
 from tests import dataset
 from tests.conftest import error_code, query
-from tests.fake_model import last_result, said_by_the_user, say, think, tool_results, use
+from tests.fake_model import (
+    events,
+    last_result,
+    said_by_the_user,
+    say,
+    streamed,
+    think,
+    tool_results,
+    use,
+)
 from tests.genie import post_message, read_chat, send, show_preview, visitor
 from tests.ordering import (
     add,
@@ -64,6 +73,18 @@ def test_what_streams(api, model, user):
     }
     # The whole cart is in the event, so the panel needs no other request.
     assert turn.all("cart")[-1] == cart(api, user)
+
+
+def test_the_last_event_says_what_the_model_used(api, model, user):
+    usage = {"input_tokens": 1000, "cache_read_input_tokens": 20000, "output_tokens": 600}
+    model.plays(
+        streamed(events([use("add_to_cart", dish_id="D0001")], usage=usage)),
+        streamed(events([use("preview_order")], usage=usage)),
+    )
+    used = send(api, user, "a masala dosa").one("done")["usage"]
+    # Twice: 1000 x 0.10 + 20000 x 0.01 + 600 x 0.50, in millionths of a dollar.
+    assert used == {"input_tokens": 42000, "output_tokens": 1200, "cost_usd": 0.0012}
+    assert send(api, user, "yes").one("done")["usage"] is None  # The model was not needed.
 
 
 def test_text_arrives_in_parts(api, model, user):

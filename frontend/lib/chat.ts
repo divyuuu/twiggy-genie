@@ -4,7 +4,16 @@
  * Nothing here decides whether an order is safe or allowed. The server does. This only keeps the
  * Confirm button in step with the question that the server says is open.
  */
-import type { Card, Cart, GenieEvent, Question, SavedChat, ToolOutput } from "@/lib/types";
+import type {
+  Card,
+  Cart,
+  Choice,
+  GenieEvent,
+  Question,
+  SavedChat,
+  ToolOutput,
+  Waiting,
+} from "@/lib/types";
 
 export type Step = {
   id: number;
@@ -25,10 +34,15 @@ export type Chat = {
   cart: Cart | null;
   /** The question that a yes answers now. */
   question: Question | null;
-  /** The question before the message that is on its way, in case the server refuses it. */
-  questionBefore: Question | null;
+  /** The options that a tap answers now. */
+  choiceId: string | null;
+  /** Both before the message that is on its way, in case the server refuses it. */
+  before: Open;
   answering: boolean;
 };
+
+type Open = Pick<Chat, "question" | "choiceId">;
+const NOTHING_OPEN = { question: null, choiceId: null };
 
 export type Action =
   | { type: "loaded"; chat: SavedChat; cart: Cart }
@@ -43,8 +57,8 @@ export type Action =
 export const EMPTY: Chat = {
   turns: [],
   cart: null,
-  question: null,
-  questionBefore: null,
+  ...NOTHING_OPEN,
+  before: NOTHING_OPEN,
   answering: false,
 };
 
@@ -59,18 +73,18 @@ export function reduce(chat: Chat, action: Action): Chat {
       }));
       if (busy) {
         // The server saves a turn when it is complete. Until then, keep what we have of it.
-        const open = chat.answering ? chat.turns.at(-1) : undefined;
-        turns.push({ ...(open ?? newTurn(0, "")), id: turns.length });
+        const ours = chat.answering ? chat.turns.at(-1) : undefined;
+        turns.push({ ...(ours ?? newTurn(0, "")), id: turns.length });
       }
-      return { ...EMPTY, turns, cart: action.cart, question: waiting_for, answering: busy };
+      return { ...EMPTY, ...open(waiting_for), turns, cart: action.cart, answering: busy };
     }
     case "sent": {
       const turn = newTurn((chat.turns.at(-1)?.id ?? -1) + 1, action.text);
       return {
         ...chat,
         turns: [...chat.turns, turn],
-        question: null, // One yes answers one question.
-        questionBefore: chat.question,
+        ...NOTHING_OPEN, // One yes answers one question.
+        before: { question: chat.question, choiceId: chat.choiceId },
         answering: true,
       };
     }
@@ -80,11 +94,11 @@ export function reduce(chat: Chat, action: Action): Chat {
       return {
         ...chat,
         turns: chat.turns.slice(0, -1),
-        question: chat.questionBefore,
+        ...chat.before,
         answering: false,
       };
     case "lost":
-      return { ...chat, question: null, answering: false };
+      return { ...chat, ...NOTHING_OPEN, answering: false };
     case "allergen_cleared":
       // The cart changed, so the preview on the screen is not valid any more.
       return { ...chat, cart: action.cart, question: null };
@@ -107,12 +121,13 @@ function applyEvent(chat: Chat, event: GenieEvent): Chat {
     }
     case "cart":
       return { ...chat, cart: event.data };
+    case "options":
     case "preview":
     case "approval":
     case "order":
       return changeLast(chat, () => ({ card: { type: event.name, data: event.data } as Card }));
     case "done":
-      return { ...chat, question: event.data.waiting_for, answering: false };
+      return { ...chat, ...open(event.data.waiting_for), answering: false };
     case "error":
       return chat; // The same words also arrive as text.
   }
@@ -126,6 +141,11 @@ function changeLast(chat: Chat, change: (turn: Turn) => Partial<Turn>): Chat {
 
 const newTurn = (id: number, user: string): Turn => ({ id, user, steps: [], text: "", card: null });
 
+function open(waiting: Waiting): Open {
+  if (waiting?.kind === "choice") return { question: null, choiceId: waiting.choice_id };
+  return { question: waiting, choiceId: null };
+}
+
 export function sameQuestion(a: Question | null, b: Question | null): boolean {
   return a?.kind === b?.kind && a?.confirmation_id === b?.confirmation_id;
 }
@@ -135,13 +155,24 @@ export function openQuestion(chat: Chat, turn: Turn): Question | null {
   const { question, answering } = chat;
   if (!question || answering || !turn.card || turn !== chat.turns.at(-1)) return null;
   const { type, data } = turn.card;
-  const kind = { preview: "order", approval: "approval", order: null }[type];
-  if (type === "order" || kind !== question.kind) return null;
+  if (type === "order" || type === "options") return null;
+  const kind = { preview: "order", approval: "approval" }[type];
+  if (kind !== question.kind) return null;
   return data.confirmation_id === question.confirmation_id ? question : null;
 }
 
+/** The options of this turn's card if the user can choose now, or null. */
+export function openChoice(chat: Chat, turn: Turn): Choice | null {
+  if (chat.answering || turn.card?.type !== "options" || turn !== chat.turns.at(-1)) return null;
+  return turn.card.data.choice_id === chat.choiceId ? turn.card.data : null;
+}
+
+/** What a tap says in the chat. The same words as in backend/app/agent/texts.py. */
+export const PICKED = ["The first one", "The second one", "The third one"];
+
 // How the app's own summary starts. See backend/app/agent/texts.py.
 const SUMMARY = {
+  options: "Here are your options:",
   preview: "Here is your order from ",
   approval: "Not placed yet. The total is ",
   order: null,
