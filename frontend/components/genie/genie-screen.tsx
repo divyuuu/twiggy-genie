@@ -4,7 +4,7 @@ import { ShoppingBag, UserRound } from "lucide-react";
 import * as m from "motion/react-m";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import { CartPanel } from "@/components/genie/cart-panel";
 import { Composer } from "@/components/genie/composer";
 import { NoticeBar } from "@/components/genie/notice-bar";
@@ -15,13 +15,7 @@ import { useGenie } from "@/hooks/use-genie";
 import { useProfile } from "@/hooks/use-profile";
 import { useVoice } from "@/hooks/use-voice";
 import { dietName, rupees } from "@/lib/format";
-
-const IDEAS = [
-  "One masala dosa, please",
-  "Dinner for two under 600",
-  "Something with paneer, not too spicy",
-  "Kuch meetha mangwa do",
-];
+import { ideasFor } from "@/lib/ideas";
 
 export function GenieScreen() {
   const router = useRouter();
@@ -142,6 +136,8 @@ export function GenieScreen() {
 }
 
 function Welcome({ onPick }: { onPick: (idea: string) => void }) {
+  // Only shown after the chat has loaded, so never in the server's HTML: no hydration mismatch.
+  const [ideas] = useState(() => ideasFor(new Date()));
   return (
     <m.section initial={{ opacity: 0, y: 24 }} animate={{ opacity: 1, y: 0 }} className="pt-4 sm:pt-14">
       <h2 className="type-wide text-6xl leading-[0.9] sm:text-7xl">What do you feel like?</h2>
@@ -149,7 +145,7 @@ function Welcome({ onPick }: { onPick: (idea: string) => void }) {
         Say it in your own words. Genie finds it, fills the cart and shows you the bill first.
       </p>
       <ul className="mt-9 flex flex-col items-start gap-3">
-        {IDEAS.map((idea) => (
+        {ideas.map((idea) => (
           <li key={idea}>
             <button
               type="button"

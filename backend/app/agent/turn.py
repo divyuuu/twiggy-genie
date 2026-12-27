@@ -17,7 +17,7 @@ from typing import TYPE_CHECKING
 
 from mcp import Client
 
-from app.agent import llm, mcp_client, options, prompt, store, texts
+from app.agent import daytime, llm, mcp_client, options, prompt, store, texts
 from app.agent.approval import asks_to_replace, claims_an_order
 from app.agent.gate import Gate, sets_the_limit
 from app.agent.mcp_client import PLACE_ORDER, ToolResult, refusal
@@ -210,8 +210,7 @@ class Turn:
     # Everything else is for the model.
 
     async def _chat(self) -> None:
-        if notes := self._notes():
-            self._transcript.append({"role": "system", "content": "\n".join(notes)})
+        self._transcript.append({"role": "system", "content": "\n".join(self._notes())})
         tools = await mcp_client.tools_for_the_model(self._mcp)
         try:
             async with await llm.new_client() as client:
@@ -241,7 +240,8 @@ class Turn:
 
     def _notes(self) -> list[str]:
         """What the model has to know and cannot see. Never any text from a tool result."""
-        notes = []
+        part = daytime.part_of_day()
+        notes = [prompt.time_of_day(part.name, part.cuisines)]
         if self._last_order_id:
             notes.append(prompt.latest_order(self._last_order_id))
         if self._gate.was_asked_to_order:
