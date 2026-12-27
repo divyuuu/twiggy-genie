@@ -111,6 +111,26 @@ def test_nothing_matches_so_there_are_no_options(api, model, user):
     assert last_result(model.requests[-1])["no_results"]
 
 
+def test_other_food_is_not_shown_as_if_it_was_what_the_user_asked_for(api, model, user):
+    """There is no pizza. Noodles instead need a sentence that says so, not just cards."""
+    model.plays(
+        [ask("pizza")],
+        [ask("", cuisine="Chinese")],
+        [say("There is no pizza here. Would you like noodles instead?")],
+    )
+    turn = send(api, user, "I want pizza")
+    assert turn.tools == [("search_restaurants", None), ("search_restaurants", "NOTHING_FOUND")]
+    assert turn.all("options") == []
+
+
+@pytest.mark.parametrize("second", [{"search": "noodles"}, {"search": "", "cuisine": "Chinese"}])
+def test_a_second_search_may_still_show_options(api, model, user, second):
+    """After another word for the same dish, or after a cuisine that the user did not name."""
+    first = ask("ramen noodles") if second["search"] else ask("", cuisine="Italian")
+    model.plays([first], [ask(**second)])
+    assert send(api, user, "some dinner please").one("options")
+
+
 def test_a_restaurant_that_only_has_the_word_in_its_name_is_no_option(api, model, login):
     """ "Dosa Junction 51" in Delhi sells no dosa."""
     user = visitor(login, city="Delhi")

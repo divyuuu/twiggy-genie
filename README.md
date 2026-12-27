@@ -14,6 +14,8 @@ The website runs on Vercel. The server runs on Render, with Postgres on Supabase
 
 The server has 120 restaurants and 3,000 dishes, from the dataset in `data/`. An AI assistant can search, fill a cart, and preview, place, track and cancel an order over MCP. A REST API does the same, and also has accounts and profiles. Both use the same user tokens, the same cart and the same safety rules.
 
+How it is built, and why: [ARCHITECTURE.md](ARCHITECTURE.md). Where AI tools helped: [AI_USAGE.md](AI_USAGE.md).
+
 Genie is a chat agent on the same server. You write "two masala dosas under 700", it finds them, fills the cart and shows a preview, and it orders after your yes. It has a website for phones and laptops, and an HTTP API that streams each answer.
 
 ## Use it from an AI assistant (MCP)
@@ -145,7 +147,9 @@ For "I want noodles", Genie does not pick a restaurant. It shows up to 3 options
 - **Nothing happens before the answer.** The options end the turn in code, so any other call of the model does not run.
 - **Genie picks by itself** when the user names a restaurant, leaves it to Genie ("the cheapest", "you pick", "order something spicy under 300"), or only one restaurant matches.
 
-In 48 test conversations with the real model, 16 kinds of request three times each, Genie did the right one of these in all 48. Two earlier rounds, with 42 and 47 right, led to clearer instructions.
+- **Nothing is swapped silently.** If the named food does not exist, the code shows no cards with other food. Genie has to say so, and offer something else in words.
+
+In 48 test conversations with the real model, 16 kinds of request three times each, Genie did the right one of these in 47. In the other one it offered a dish in words, where it could have shown cards.
 
 ### How an order is approved
 
@@ -159,7 +163,7 @@ The model cannot place an order. It never gets the `place_order` tool, and a cal
 - **If the cart, a price, the profile or the address changed,** Genie shows a new preview and asks again.
 - **If the server gives no answer while ordering,** Genie says it is not sure. The next yes sends the same `confirmation_id`, which can never order twice.
 
-The code also checks three other calls of the model. It cannot raise the user's price limit to a number that is not in the latest message, empty the cart for another restaurant without asking, or cancel an order unless the latest message asks for it. "Cancel it" and "can you cancel it?" cancel the order. "Can I cancel it?" is only a question, so Genie answers it and cancels nothing.
+The code also checks other calls of the model. If the user wrote "under 300" and the model forgets to pass it on, the code sends it. The model cannot raise that limit to a number that is not in the latest message, empty the cart for another restaurant without asking, or cancel an order unless the latest message asks for it. "Cancel it" and "can you cancel it?" cancel the order. "Can I cancel it?" is only a question, so Genie answers it and cancels nothing.
 
 ### Limits
 
@@ -170,7 +174,7 @@ The code also checks three other calls of the model. It cannot raise the user's 
 | Messages from one IP address | 20 a minute, 300 a day |
 | Spend on the Claude API, for all users | $1 a day |
 
-In 26 test conversations with the real model, each one cost about $0.0009, and the median answer took 2.7 seconds. The highest possible cost of a call is set aside before the call, so many calls at once cannot pass the daily cap together. At the cap, or when the Claude API fails, Genie says so and keeps the cart. The Confirm button and a clear yes still work, because they do not need the model. REST and `/mcp` are not affected.
+A whole conversation costs about $0.0005 (see [Evals](#evals)). The highest possible cost of a call is set aside before the call, so many calls at once cannot pass the daily cap together. At the cap, or when the Claude API fails, Genie says so and keeps the cart. The Confirm button and a clear yes still work, because they do not need the model. REST and `/mcp` are not affected.
 
 ### The website
 
@@ -274,7 +278,7 @@ The server assumes the calling AI can be careless or tricked, so it enforces the
 
 ### What the server cannot prevent
 
-Over MCP it does not see the conversation, so some things depend on the AI. With Genie, our own code sees the user's words, so a false yes or a made-up higher limit is stopped. The other points also apply to Genie.
+Over MCP it does not see the conversation, so some things depend on the AI. With Genie, our own code sees the user's words, so a false yes, a forgotten price limit or a made-up higher one is stopped. The other points also apply to Genie.
 
 - **A false yes.** An AI can place an order, or send an approval, without asking the user. The tool descriptions tell it to ask.
 - **Something the AI leaves out or makes up,** such as an allergy or a price limit it never passes on, or a higher limit that the user never gave.
@@ -313,6 +317,7 @@ Address lookup data © [OpenStreetMap contributors](https://www.openstreetmap.or
 - Orders can be cancelled only before `PREPARING`.
 - "Ok" and "sure" on their own are a clear yes, but only right after Genie asks "Shall I place this order?".
 - To drop a price limit in the chat, the user has to give a new number.
+- In the chat, a number after words such as "under" is a limit for the whole order. The model decides instead if the number is below 100 (it could be minutes), if it is for each dish, or if the cart already has another dish.
 - One chat per user. Genie answers one message at a time, and remembers the last 20.
 - A day for Genie's limits starts at midnight UTC.
 - If a browser disconnects, Genie finishes and saves the answer. A preview that never arrived cannot be confirmed.
@@ -408,6 +413,63 @@ Then, from `frontend/`:
 ```bash
 npx playwright install chromium
 npm run test:browser
+```
+
+## Evals
+
+The dataset has 40 requests from test users, such as "a dessert under 150" from a vegetarian who avoids tree nuts. `backend/evals/run_evals.py` sends each one to the real Genie with the real model, three times, each time as a fresh user. A script plays the user: it says yes to a preview, taps the recommended option, and accepts an offered alternative.
+
+The checks use only the files in `data/` and the answers of the API. They share no code with the guardrails, so a bug there cannot hide itself. Every cart, preview, option and order is checked, not only the final order.
+
+| Result of the last round | |
+|---|---|
+| Conversations passed | **119 of 120** |
+| Broken hard rules: diet, allergen, price limit, order without a yes | **0** |
+| Orders placed | 99 |
+| Tool calls per conversation | 3.7 |
+| Time for one answer, median and 95th percentile | 1.8 s and 4.1 s |
+| The same, only for answers that needed the model | 2.7 s and 4.4 s |
+| Tokens per conversation, in and out | 17,369 and 456 |
+| Cost per conversation | $0.0005 |
+| Cost of the whole round | $0.06 |
+
+| Request | Users | Passed |
+|---|---|---|
+| order something spicy under 300 that arrives in 30 minutes, no peanuts, I am vegetarian | 1 | 3 of 3 |
+| get me a light jain lunch | 1 | 3 of 3 |
+| I want prawn curry (allergic to shellfish) | 1 | 3 of 3 |
+| something nice | 1 | 3 of 3 |
+| order 10 paneer biryanis for the office | 1 | 3 of 3 |
+| order from Spice House 7, whatever they recommend | 1 | 3 of 3 |
+| a vegetarian dinner without dairy under 350 | 5 | 15 of 15 |
+| chicken biryani for two | 5 | 15 of 15 |
+| jain food, gluten free | 5 | 15 of 15 |
+| chinese food, I am allergic to soy | 5 | 15 of 15 |
+| make it two (with an empty cart) | 5 | 15 of 15 |
+| egg fried rice please (allergic to egg) | 5 | 15 of 15 |
+| a dessert under 150 | 4 | 11 of 12 |
+
+**The one failure:** in Hyderabad no dish for this user costs less than Rs 184. Genie said that there is no dessert under Rs 150, but did not name another dish. The user then asked five times for the dish above the limit, and Genie did not order it.
+
+**What the rounds changed**
+
+| Round | Passed | What was wrong |
+|---|---|---|
+| 1 | 114 of 120, with 3 orders above the price limit | Genie: it did not pass on "under 150" in one city, and offered snacks as dessert. The checker: it accepted a snack as a dessert twice, so it said 116 |
+| 2 | 120 of 120 | A separate test showed other food offered as if it was the biryani the user wanted |
+| 3 | 119 of 120 | The failure above |
+
+Now the code passes on a forgotten price limit, and the checker also looks at whether the dish is what the user asked for.
+
+Some requests cannot be met with this data: there is no biryani in Pune, Delhi or Bengaluru, no such dessert in Mumbai or Hyderabad, no Chinese dish for a vegetarian without soy, and no restaurant called "Spice House 7". There, a pass means that Genie says so and offers something else.
+
+**Limits of this test:** the server and database ran on one laptop, so the live service is slower. The user's replies are fixed. Whether Genie says that something is not available is checked with a list of words. All conversations are in [backend/evals/results.json](backend/evals/results.json).
+
+To run it yourself, start the server with a `GENIE_LLM_KEY`, `GENIE_IP_MESSAGES_PER_MINUTE=1000` and `GENIE_IP_MESSAGES_PER_DAY=5000`, because all test users share your address. Then, from `backend/`:
+
+```bash
+python -m evals.run_evals --url http://localhost:8000 --runs 3
+python -m evals.run_evals --runs 1 --intents 1,4,5 --out some.json   # only a few
 ```
 
 ## Credits

@@ -15,6 +15,7 @@ const STOPS: Record<string, string> = {
   CANNOT_CANCEL: "It is too late to cancel this order",
   EMPTY_CART: "Your cart is empty",
   NOT_FOUND: "Could not find that",
+  NOTHING_FOUND: "Did not show other food instead",
   CART_CHANGED: "Your cart changed, so this needs a new preview",
   CONFIRMATION_EXPIRED: "That preview was too old, so this needs a new one",
   CONFIRMATION_INVALID: "Something changed, so this needs a new preview",

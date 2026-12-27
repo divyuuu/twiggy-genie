@@ -19,7 +19,7 @@ from mcp import Client
 
 from app.agent import llm, mcp_client, options, prompt, store, texts
 from app.agent.approval import asks_to_replace, claims_an_order
-from app.agent.gate import Gate
+from app.agent.gate import Gate, sets_the_limit
 from app.agent.mcp_client import PLACE_ORDER, ToolResult, refusal
 from app.agent.store import Opening, Question
 from app.agent.stream import EventStream
@@ -48,7 +48,7 @@ class Turn:
         self._text = text
         self._history = opening.history
         self._last_order_id = opening.last_order_id
-        self._gate = Gate(text, opening.question, pressed)
+        self._gate = Gate(text, opening.question, pressed, opening.limit)
         self._mcp: Client
         # What this turn adds to the conversation, in the format of the Claude API.
         self._transcript: list[dict] = [{"role": "user", "content": text}]
@@ -63,6 +63,7 @@ class Turn:
         self._other_restaurant = False
         self._added_a_dish = False
         self._choice: dict | None = None
+        self._nothing_found = False  # By a search for a name, such as "pizza".
         self._usage: dict | None = None  # Stays None if the model was not needed.
 
     async def run(self) -> None:
@@ -301,20 +302,24 @@ class Turn:
         return True
 
     async def _call_if_allowed(self, tool: str, arguments: dict) -> ToolResult:
-        cart = {"max_total": None}
+        cart = {"items": [], "max_total": None}
         wish = None
-        if arguments.get("max_total") is not None or arguments.get("let_user_choose"):
+        if sets_the_limit(tool, arguments):
             seen = await mcp_client.call(self._mcp, "view_cart", {})
             if not seen.ok:
                 return await self._call(tool, arguments, refused=seen)
             cart = seen.output
         try:
-            arguments = self._gate.check(tool, arguments, cart["max_total"])
+            arguments = self._gate.check(tool, arguments, cart)
             if tool == options.SEARCH:
                 arguments, wish = options.split(arguments, cart["max_total"])
+                if wish and self._nothing_found and not arguments.get("query"):
+                    raise options.other_food()
         except AppError as error:
             return await self._call(tool, arguments, refused=refusal(error))
         result = await self._call(tool, arguments)
+        if tool == options.SEARCH and result.ok and arguments.get("query"):
+            self._nothing_found = not result.output["restaurants"]
         if wish and result.ok and not self._added_a_dish:
             query = arguments.get("query", "")
             self._choice = options.build(result.output, query, wish, cart)

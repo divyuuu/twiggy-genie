@@ -10,6 +10,7 @@ from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.agent import options
+from app.agent.approval import stated_limit
 from app.core.config import settings
 from app.core.db import new_session
 from app.core.errors import AppError
@@ -64,6 +65,8 @@ class Opening:
     question: Question | None
     last_order_id: str | None
     history: list[dict]
+    # The price limit that the user wrote in an earlier message, for the order they are planning.
+    limit: int | None
 
 
 async def begin(
@@ -100,7 +103,8 @@ async def begin(
     chat.question = chat.confirmation_id = None
     chat.approvals = []
     chat.busy_until = now + timedelta(seconds=settings.genie_turn_seconds + BUSY_MARGIN_SECONDS)
-    return Opening(question, chat.last_order_id, await _history(session, user_id))
+    recent = list(await session.scalars(_newest(user_id)))
+    return Opening(question, chat.last_order_id, _history(recent), _limit(recent))
 
 
 async def finish(
@@ -168,10 +172,21 @@ def _newest(user_id: uuid.UUID) -> Select[tuple[GenieMessage]]:
     )
 
 
-async def _history(session: AsyncSession, user_id: uuid.UUID) -> list[dict]:
+def _limit(newest_first: list[GenieMessage]) -> int | None:
+    """An order ends the limit, as it does on the server."""
+    for message in newest_first:
+        card = message.card
+        if card and card["type"] == "order" and card["data"]["status"] == "PLACED":
+            return None
+        if (limit := stated_limit(message.text)) is not None:
+            return limit
+    return None
+
+
+def _history(newest_first: list[GenieMessage]) -> list[dict]:
     """The latest messages for the model, oldest first. Only whole turns are left out."""
     kept, size = [], 0
-    for message in await session.scalars(_newest(user_id)):
+    for message in newest_first:
         size += len(json.dumps(message.transcript, ensure_ascii=False))
         if size > MAX_HISTORY_CHARS:
             break

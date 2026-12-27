@@ -70,3 +70,15 @@ Claude Code (Claude Opus 5.6) was used to:
 - **Check the live website** in a real browser at both sizes: a new account, the demo, orders through Confirm, tracking until delivery, and cancelling. Another website could not read any answer of the server.
 - **Fix what the author found on a phone.** "Can I cancel it?" cancelled an order at once, because the code only looked for the word "cancel". New tests came first: 28 questions that must cancel nothing, and 9 more ways to ask for it. The same screenshots showed Genie offering dishes from two restaurants as one order, a step that hid a filter, and a thin line under the bill. In 13 conversations with the real model where the user only asked, no order was cancelled. The first new instruction also made Genie stop at "can you cancel it?". These conversations showed that, and it was corrected.
 - **Let the user choose the restaurant.** The author noticed that Genie picked one by itself for "I want noodles", and wrote the rule for when it should ask. Claude Code wrote 134 tests with the code. The options are built from the search result by our own code, so the model cannot write one. In conversations with the real model it first followed the rule 42 times out of 48, because it searched for whole phrases such as "plate noodles". After clearer instructions it was 47, and then 48. Claude Code also made a mistake here: it published a first version that needed a new database column, before that column existed. Genie's chat failed on the live site for about two minutes, until the change was taken back. The version that is live now needs no database change.
+
+## Evals
+
+Claude Code (Claude Opus 5.6) was used to:
+
+- **Write the eval runner and 59 tests for it.** Each test breaks one good conversation, for example with an unsafe dish on a card or an order without a yes, and the checker must notice.
+- **Find out who was at fault for each failure before changing anything.** In the first round Genie failed 6 of 120 conversations. In 3 of them it had not passed on "under 150", and the order was Rs 184. Now our own code reads the limit from the user's words. It has 33 tests, written first.
+- **Read the conversations that passed, too.** Two of them had a savoury snack as "dessert", which the checker had accepted. The checker is stricter now, and the README counts both as failures.
+- **Repeat an older test after the changes.** This found a mistake in a new instruction: Genie showed other food as if it was the biryani the user wanted. The code now prevents that.
+- **Write ARCHITECTURE.md** from the code.
+
+At one point Claude Code made the check for one request easier. The author's rule is that no pass condition may be loosened, so it was put back, and Genie was improved instead.

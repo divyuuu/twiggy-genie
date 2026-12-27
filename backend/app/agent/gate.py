@@ -11,11 +11,19 @@ from app.agent.approval import (
     asks_to_cancel,
     is_clear_yes,
     picked_option,
+    stated_limit,
     stated_numbers,
 )
 from app.agent.options import SEARCH
 from app.agent.store import Question
 from app.core.errors import AppError
+
+
+def sets_the_limit(tool: str, arguments: dict) -> bool:
+    """Whether this call can carry the user's limit for the whole order."""
+    if tool == SEARCH:
+        return bool(arguments.get("let_user_choose")) or arguments.get("max_total") is not None
+    return tool == "preview_order"
 
 
 @dataclass(frozen=True)
@@ -25,6 +33,8 @@ class Gate:
     question: Question | None
     # The Confirm button was pressed. store.begin has already compared its confirmation id.
     pressed: bool = False
+    # The price limit from an earlier message. An order ends it.
+    earlier_limit: int | None = None
 
     @property
     def was_asked_to_order(self) -> bool:
@@ -61,10 +71,21 @@ class Gate:
         asked = self.question is not None and self.question.kind == "replace_cart"
         return asked and agrees_to_replace(self.text)
 
-    def check(self, tool: str, arguments: dict, current_limit: int | None) -> dict:
+    def limit_in_words(self, tool: str, cart: dict) -> int | None:
+        """The limit that the user wrote, if the server does not know it yet.
+
+        Only when it must be about the whole order: the cart has one dish, or none before a search.
+        "Add a dessert under 150" to a full cart is left to the model.
+        """
+        if len(cart["items"]) != (1 if tool == "preview_order" else 0):
+            return None
+        newest = stated_limit(self.text)
+        return self.earlier_limit if newest is None and cart["max_total"] is None else newest
+
+    def check(self, tool: str, arguments: dict, cart: dict) -> dict:
         """Return the arguments that may be sent, or raise. Runs before every call of the model.
 
-        current_limit is the price limit that the server remembers.
+        cart has the price limit that the server remembers.
         """
         if tool == "place_order":
             raise AppError(
@@ -84,13 +105,15 @@ class Gate:
         if tool == "add_to_cart" and arguments.get("replace_cart"):
             # Without this, the server answers DIFFERENT_RESTAURANT and Genie has to ask first.
             return arguments | {"replace_cart": self.cart_may_be_replaced}
-        if tool == "preview_order" and self.choice and self.choice["max_total"] is not None:
-            # The user stated this limit before they saw the options.
-            current_limit = self.choice["max_total"]
-            if arguments.get("max_total") is None:
-                arguments = arguments | {"max_total": current_limit}
-        if tool in ("preview_order", SEARCH) and arguments.get("max_total") is not None:
-            self._check_limit(arguments["max_total"], current_limit)
+        if not sets_the_limit(tool, arguments):
+            return arguments
+        limit = self.limit_in_words(tool, cart)
+        if limit is None and tool == "preview_order" and self.choice:
+            limit = self.choice["max_total"]  # Stated before the user saw the options.
+        if limit is not None and arguments.get("max_total") is None:
+            arguments = arguments | {"max_total": limit}  # The model forgot it.
+        if arguments.get("max_total") is not None:
+            self._check_limit(arguments["max_total"], cart["max_total"] if limit is None else limit)
         return arguments
 
     def _check_limit(self, wanted: object, current: int | None) -> None:

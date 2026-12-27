@@ -60,6 +60,20 @@ REPLACE_QUESTION = re.compile(
 
 NUMBER = re.compile(r"(?<!\d)(\d[\d,]{0,11}(?:\.\d{1,3})?)( ?k\b)?(?!\d)")
 
+RUPEES = r"(?:rs\.?|inr|₹|rupees?|/-)?"
+LIMIT_BEFORE = re.compile(
+    r"\b(?:under|below|within|less than|up ?to|at most|max|maximum|(?:no|not) more than) ?"
+    + RUPEES
+    + r" ?$"
+)
+LIMIT_AFTER = re.compile(
+    " ?" + RUPEES + r" ?(?:(?:ke andar|se kam|tak|max|or less)\b|से कम|के अंदर|तक)"
+)
+# "Under 150 each" and "within 120 minutes" are not limits for an order.
+NOT_FOR_THE_ORDER = re.compile(
+    " ?" + RUPEES + r" ?(?:%|(?:each|per|apiece|min|hour|hr|km|k?cal|gram|people|person|guest))"
+)
+
 CLAIM = re.compile(
     r"\border(?:ed)?\b.{0,20}\b(?:placed|confirmed)\b"
     r"|\b(?:placed|confirmed)\b.{0,15}\border\b"
@@ -149,10 +163,26 @@ def agrees_to_replace(message: str) -> bool:
 
 def stated_numbers(message: str) -> set[int]:
     """Every number the user wrote in digits. "1,500" and "1.5k" are both 1500."""
-    return {
-        round(float(digits.replace(",", "")) * (1000 if thousands else 1))
-        for digits, thousands in NUMBER.findall(_plain(message))
-    }
+    return {_amount(number) for number in NUMBER.finditer(_plain(message))}
+
+
+def _amount(number: re.Match) -> int:
+    digits, thousands = number.groups()
+    return round(float(digits.replace(",", "")) * (1000 if thousands else 1))
+
+
+def stated_limit(message: str) -> int | None:
+    """The price limit in words such as "under 300". The last one counts.
+
+    Below 100 it could be minutes, so that is left to the model.
+    """
+    text, limit = _plain(message), None
+    for number in NUMBER.finditer(text):
+        before, after = text[: number.start()], text[number.end() :]
+        is_limit = LIMIT_BEFORE.search(before) or LIMIT_AFTER.match(after)
+        if is_limit and not NOT_FOR_THE_ORDER.match(after) and 100 <= _amount(number) <= 100_000:
+            limit = _amount(number)
+    return limit
 
 
 def claims_an_order(text: str) -> bool:

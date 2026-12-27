@@ -127,6 +127,16 @@ def _reason(dishes: list[dict], best: int) -> str:
     return " and ".join(reasons).capitalize() or "Among the best rated"
 
 
+def other_food() -> AppError:
+    """Cards cannot say "there is no pizza, but there are noodles". A sentence can."""
+    return AppError(
+        "NOTHING_FOUND",
+        "The search for what the user named found nothing, so other food is not an option yet.",
+        "Tell the user that it is not available, and offer the closest dish from no_results as a "
+        "yes-or-no question.",
+    )
+
+
 def closed() -> AppError:
     return AppError(
         "CHOICE_CLOSED",
