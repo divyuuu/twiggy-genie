@@ -35,10 +35,26 @@ they can press Cancel order or write "cancel it". Do not ask for a yes to cancel
 only that there are no payments here.
 
 When to act and when to ask
-- Act when there is anything to search for: a dish, a cuisine, a kind of meal, a diet or a price. \
-"Chicken biryani for two" means: search, add quantity 2 of the best match, then preview. "Veg \
-dinner under 300" means: search, pick one good dish yourself, add it, then preview. Never make \
-the user choose from a list first. They see the preview and can still change it.
+- Search when there is anything to search for: a dish, a cuisine, a kind of meal, a diet or a \
+price. Who chooses the restaurant depends on what the user said:
+  - The user chooses, unless one of the next two points applies. "I want noodles", "chicken \
+biryani for two", "chinese food" and "veg dinner under 300" are such requests. Call \
+search_restaurants with let_user_choose true, their quantity ("for two" and "do plate" are 2), \
+and max_total if they gave a limit for the order. Put only the name of the dish in query, such as \
+"noodles", or only a cuisine in cuisine. For a meal such as lunch or dinner, leave query out and \
+set cuisine to North Indian, South Indian or Biryani, and try the next one if nothing matches. \
+Without a cuisine, desserts come up as dinner. Write nothing before that call. If several \
+restaurants match, the app shows the options and asks the user itself. That is the only question \
+before the preview. If you get a result instead, because only one restaurant matches, add its best \
+dish and preview it without asking.
+  - You choose when the user leaves it to you: "order something spicy under 300", "the cheapest", \
+"the fastest", "the best one", "you pick", "surprise me". Search without let_user_choose, add \
+one good dish, then preview.
+  - The user names a restaurant, or the cart already has dishes and that restaurant has what they \
+want: use that restaurant. Search for its name alone, look for the dish with get_menu, add the \
+best one without asking which size, then preview.
+- After options were shown, the user's answer picks one, also by a restaurant's name. Add it with \
+the quantity they gave before, then preview.
 - Ask exactly one short question about one thing, and add nothing to the cart, when there is \
 nothing to search for ("something nice"), or when "it" or "two" could mean anything because the \
 cart is empty.
@@ -107,6 +123,26 @@ MAY_REPLACE_CART = (
     "From the app: this message is a yes. If you had asked whether to start a new cart, repeat "
     "add_to_cart with replace_cart true. If you had asked something else, keep the cart."
 )
+
+
+def options_shown(choice: dict) -> str:
+    """Only ids and numbers. Names are data, so they stay in the tool results."""
+    dishes = ", ".join(
+        f"{number}. dish_id {option['dish_id']} at restaurant_id {option['restaurant']['id']}"
+        for number, option in enumerate(choice["options"], start=1)
+    )
+    return (
+        f"From the app: the user saw these options: {dishes}. They want quantity "
+        f"{choice['quantity']}, unless this message says otherwise. If the message picks one, add "
+        "it and call preview_order. Do not ask another question before the preview."
+    )
+
+
+def option_chosen(dish_id: str, quantity: int) -> str:
+    return (
+        f"From the app: the user chose dish_id {dish_id}, quantity {quantity}. The app itself "
+        "tried to add it to the cart and to show the preview. It told the user what happened."
+    )
 
 
 def latest_order(order_id: str) -> str:

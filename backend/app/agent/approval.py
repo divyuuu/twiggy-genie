@@ -21,6 +21,21 @@ FILLER = {
 }  # fmt: skip
 LONGEST = 3  # Words in the longest phrase above.
 
+# What picks one of the options on the screen. -1 is the last one, and None the recommended one.
+PICKS = {
+    "first": 0, "1st": 0, "1": 0, "pehla": 0, "pehli": 0, "pehle": 0, "पहला": 0, "पहली": 0,
+    "second": 1, "2nd": 1, "2": 1, "doosra": 1, "dusra": 1, "doosri": 1, "dusri": 1,
+    "दूसरा": 1, "दूसरी": 1,
+    "third": 2, "3rd": 2, "3": 2, "teesra": 2, "tisra": 2, "teesri": 2, "तीसरा": 2, "तीसरी": 2,
+    "last": -1, "aakhri": -1, "आखिरी": -1,
+    "recommended": None, "you": None, "any": None, "anyone": None, "anything": None, "koi": None,
+}  # fmt: skip
+PICK_FILLER = {
+    "the", "one", "option", "number", "please", "pls", "ok", "okay", "yes", "haan", "ji", "bhi",
+    "i", "i'll", "i'd", "want", "like", "take", "have", "go", "with", "add", "give", "me", "pick",
+    "choose", "decide", "thanks", "wala", "wali", "vala", "vali", "chahiye", "वाला", "वाली",
+}  # fmt: skip
+
 NEGATIONS = {
     "no", "not", "never", "don't", "dont", "keep", "nahi", "nahin", "mat", "नहीं", "मत",
 }  # fmt: skip
@@ -81,6 +96,26 @@ def is_clear_yes(message: str) -> bool:
         else:
             return False  # Something else is in there: a change, a condition, a question.
     return said_yes
+
+
+def picked_option(message: str, count: int, recommended: int) -> int | None:
+    """The position of the option that the user picked, if the message says nothing else.
+
+    A plain yes takes the recommended one. That is safe, because it only leads to a preview.
+    """
+    words = _words(message)
+    if is_clear_yes(message):
+        return recommended
+    if not all(word in PICKS or word in PICK_FILLER for word in words):
+        return None
+    picks = {PICKS[word] for word in words if word in PICKS}
+    if len(picks) != 1:
+        return None  # "First or second", or only "one", which may be a quantity.
+    pick = picks.pop()
+    if pick is None:
+        return recommended
+    position = count - 1 if pick == -1 else pick
+    return position if position < count else None
 
 
 def _negated(message: str) -> bool:

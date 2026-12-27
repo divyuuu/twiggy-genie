@@ -19,6 +19,7 @@ STATUS = {
     "CART_CHANGED": 409,
     "CANNOT_CANCEL": 409,
     "BUSY": 409,
+    "CHOICE_CLOSED": 409,
     "RATE_LIMITED": 429,
 }
 

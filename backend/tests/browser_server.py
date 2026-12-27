@@ -53,6 +53,9 @@ SCRIPT = {
         lambda body: [use("add_to_cart", dish_id="D0010")],
         lambda body: [say("That one has peanuts, and your profile says to avoid them.")],
     ],
+    "noodles for two": [
+        lambda body: [use("search_restaurants", query="noodles", let_user_choose=True, quantity=2)],
+    ],
     "show me the preview again": [lambda body: [use("preview_order")]],
     "write some html": [
         lambda body: [say('<img src=x onerror="alert(1)"> [link](https://evil.example) **bold**')]

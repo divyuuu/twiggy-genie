@@ -68,6 +68,9 @@ TOOLS = [
         "search_restaurants",
         "Find dishes this user can order now, grouped by restaurant. Results already fit the "
         "user's diet, allergens and city, and leave out closed restaurants. "
+        "query finds only words that are in a dish name, or in a restaurant's name and cuisine. "
+        "Leave out all other words, such as dinner, spicy, plate or vegetarian, because they match "
+        "nothing. Use the other filters for them. "
         "Pass every allergen the user has mentioned as exclude_allergens. "
         + WHAT_COUNTS_AS_AN_ALLERGEN
         + "They are remembered for "
