@@ -19,6 +19,7 @@ const RUNNING: Record<string, string> = {
   place_order: "Placing your order",
   track_order: "Looking up your order",
   cancel_order: "Cancelling your order",
+  past_orders: "Looking at your past orders",
 };
 
 const DONE: Record<string, string> = {
@@ -28,6 +29,7 @@ const DONE: Record<string, string> = {
   place_order: "Order placed",
   track_order: "Found your order",
   cancel_order: "Order cancelled",
+  past_orders: "Looked at your past orders",
 };
 
 export function describeStep(step: Step): string {

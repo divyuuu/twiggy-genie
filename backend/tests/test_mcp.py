@@ -43,6 +43,7 @@ INPUTS = {
     "place_order": {"confirmation_id", "approve_over_budget", "approve_high_value"},
     "track_order": {"order_id"},
     "cancel_order": {"order_id"},
+    "past_orders": set(),
 }  # fmt: skip
 SOME_ID = str(uuid.uuid4())
 # Arguments that each tool accepts.
@@ -56,6 +57,7 @@ VALID = {
     "place_order": {"confirmation_id": SOME_ID},
     "track_order": {"order_id": SOME_ID},
     "cancel_order": {"order_id": SOME_ID},
+    "past_orders": {},
 }
 PEANUT = dish_where(lambda d: "peanut" in d["allergens"])["id"]
 
@@ -73,7 +75,7 @@ def tools(base_url, login):
 # The tool list
 
 
-def test_exactly_the_nine_tools_with_exactly_these_inputs(tools):
+def test_exactly_the_ten_tools_with_exactly_these_inputs(tools):
     inputs = {name: set(tool.input_schema.get("properties", {})) for name, tool in tools.items()}
     assert inputs == INPUTS
 
@@ -113,7 +115,7 @@ def test_the_descriptions_tell_clients_how_to_behave(tools, tool, phrases):
 def test_only_tools_that_change_nothing_are_marked_read_only(tools):
     read_only = {name for name, tool in tools.items() if tool.annotations.read_only_hint}
     # Not search_restaurants: it remembers the allergens it is given.
-    assert read_only == {"get_menu", "view_cart", "track_order"}
+    assert read_only == {"get_menu", "view_cart", "track_order", "past_orders"}
 
 
 # A whole order, as new and older clients make it
@@ -331,7 +333,7 @@ def test_a_crash_in_any_tool_shows_nothing_internal(base_url, login):
     headers = login()
     with broken("profiles"):
         replies = [call(base_url, headers, tool, **arguments) for tool, arguments in VALID.items()]
-    assert len(replies) == 9
+    assert len(replies) == 10
     for reply in replies:
         # Only place_order can be repeated blindly. A second add_to_cart could add the dish twice.
         assert "Look at the cart or the order first" in refused(reply, "INTERNAL_ERROR")["hint"]
