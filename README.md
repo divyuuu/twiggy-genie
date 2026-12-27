@@ -10,7 +10,17 @@ A food ordering backend that AI assistants connect to over MCP (Model Context Pr
 
 The website runs on Vercel. The server runs on Render, with Postgres on Supabase, both in Singapore. The server is on a free plan that sleeps when idle, so the first request can take about a minute.
 
-## What works now
+## At a glance
+
+- **What it is:** food ordering for AI assistants. A server with an MCP endpoint, and Genie, a chat agent with its own website that uses the same tools.
+- **9 MCP tools:** `search_restaurants`, `get_menu`, `add_to_cart`, `update_cart_item`, `view_cart`, `preview_order`, `place_order`, `track_order`, `cancel_order`.
+- **Guardrails in code:** the server itself checks diet, allergens and price limits, never only a prompt. Genie's code places an order only after a clear yes or the Confirm button.
+- **Evals:** 120 of 120 conversations passed with zero violations of the hard rules. These are the 40 requests of the dataset, three times each, with the real model, run on a laptop.
+- **Automated tests:** 2,352, of which 2,213 are for the server, 83 for the website and 56 in a real browser.
+- **Bonus features:** Hinglish, and voice ordering.
+- **Try it:** open the [website](https://twiggy-genie-eight-pi.vercel.app) and click **Try the demo**. No account is needed.
+
+## Overview
 
 The server has 120 restaurants and 3,000 dishes, from the dataset in `data/`. An AI assistant can search, fill a cart, and preview, place, track and cancel an order over MCP. A REST API does the same, and also has accounts and profiles. Both use the same user tokens, the same cart and the same safety rules.
 
@@ -174,7 +184,7 @@ The code also checks other calls of the model. If the user wrote "under 300" and
 | Messages from one IP address | 20 a minute, 300 a day |
 | Spend on the Claude API, for all users | $1 a day |
 
-A whole conversation costs about $0.0005 (see [Evals](#evals)). The highest possible cost of a call is set aside before the call, so many calls at once cannot pass the daily cap together. At the cap, or when the Claude API fails, Genie says so and keeps the cart. The Confirm button and a clear yes still work, because they do not need the model. REST and `/mcp` are not affected.
+A whole conversation costs about $0.0006 (see [Evals](#evals)). The highest possible cost of a call is set aside before the call, so many calls at once cannot pass the daily cap together. At the cap, or when the Claude API fails, Genie says so and keeps the cart. The Confirm button and a clear yes still work, because they do not need the model. REST and `/mcp` are not affected.
 
 ### The website
 

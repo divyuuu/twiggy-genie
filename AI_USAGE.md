@@ -1,5 +1,17 @@
 # AI usage
 
+## Decisions the author made
+
+Some of these were the author's own idea. Others were options that Claude Code proposed and the author chose.
+
+- **Safety rules live in the backend, never only in a prompt.** The calling AI is assumed to be careless or tricked.
+- **Our own code places Genie's order** after a clear yes. The model never gets that tool. "ok" alone is a yes only right after the question.
+- **The user chooses the restaurant.** The author noticed that Genie picked one by itself, and wrote the rule for when it should ask.
+- **Limits are remembered.** A search over MCP saves its allergens, and the price limit stays until an order is placed. With Genie, a higher limit needs a new number from the user.
+- **An order can be cancelled only before the kitchen starts.**
+- **Spending has a cap** of $1 a day for the model. When it is reached, Genie says so, and no other model takes over.
+- **No pass condition of the evals may be loosened.** For each failure, first say whether the agent, the data or the checker is at fault.
+
 ## Server shell
 
 Claude Code (Claude Opus 5.6) was used to:
