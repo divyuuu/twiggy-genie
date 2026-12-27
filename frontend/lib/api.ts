@@ -23,17 +23,20 @@ export class ApiError extends Error {
 const unreachable = () =>
   new ApiError("UNREACHABLE", "We could not reach the kitchen. Check your connection and try again.");
 
-/** Asks again while the server is waking up. Reading something twice changes nothing. */
-export async function get<T>(path: string): Promise<T> {
+/**
+ * Asks again while the server is waking up. Reading something twice changes nothing.
+ * With a signal, the caller can stop it.
+ */
+export async function get<T>(path: string, signal?: AbortSignal): Promise<T> {
   const stopWatch = watchForSlowness();
   const giveUpAt = Date.now() + GIVE_UP_MS;
   try {
     while (true) {
       try {
-        return await readJson<T>(await request("GET", path));
+        return await readJson<T>(await request("GET", path, undefined, signal));
       } catch (error) {
         const again = codeOf(error) === "UNREACHABLE" && Date.now() < giveUpAt;
-        if (!again) throw error;
+        if (!again || signal?.aborted) throw error;
         await new Promise((resolve) => setTimeout(resolve, RETRY_MS));
       }
     }
@@ -53,10 +56,19 @@ export async function send<T>(
 
 /** Sends a message to Genie, once, and yields the events of the answer. */
 export async function* stream(path: string, body: unknown): AsyncGenerator<GenieEvent> {
+  yield* eventsOf(request("POST", path, body));
+}
+
+/** Yields what the server pushes about something, until the caller stops it with the signal. */
+export async function* follow(path: string, signal: AbortSignal): AsyncGenerator<GenieEvent> {
+  yield* eventsOf(request("GET", path, undefined, signal));
+}
+
+async function* eventsOf(answer: Promise<Response>): AsyncGenerator<GenieEvent> {
   const stopWatch = watchForSlowness();
   let response: Response;
   try {
-    response = await request("POST", path, body);
+    response = await answer;
   } finally {
     stopWatch();
   }
@@ -77,7 +89,12 @@ export function messageOf(error: unknown): string {
   return error instanceof ApiError ? error.message : unreachable().message;
 }
 
-async function request(method: string, path: string, body?: unknown): Promise<Response> {
+async function request(
+  method: string,
+  path: string,
+  body?: unknown,
+  signal?: AbortSignal,
+): Promise<Response> {
   const token = readToken();
   const headers: Record<string, string> = {};
   if (token) headers.Authorization = `Bearer ${token}`;
@@ -89,6 +106,7 @@ async function request(method: string, path: string, body?: unknown): Promise<Re
       headers,
       body: body === undefined ? undefined : JSON.stringify(body),
       cache: "no-store",
+      signal,
     });
   } catch {
     throw unreachable(); // Offline, refused, or an answer that this page may not read.
