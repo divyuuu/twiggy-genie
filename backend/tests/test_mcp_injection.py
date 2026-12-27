@@ -33,7 +33,7 @@ def test_the_check_itself_notices_a_part_of_any_description():
 
 
 async def use_every_tool(client, restaurant):
-    """Call all nine tools on this restaurant, in ways that work and in ways that fail."""
+    """Call all ten tools on this restaurant, in ways that work and in ways that fail."""
     dishes = [d["id"] for d in dataset.DISHES if d["restaurant_id"] == restaurant["id"]]
     elsewhere = next(
         d["id"]
@@ -68,6 +68,7 @@ async def use_every_tool(client, restaurant):
         await step("place_order", confirmation_id=shown["confirmation_id"]), "CONFIRMATION_USED"
     )
     ok(await step("track_order", order_id=order["order_id"]))
+    ok(await step("past_orders"))
     ok(await step("cancel_order", order_id=order["order_id"]))
     refused(await step("cancel_order", order_id=order["order_id"]), "CANNOT_CANCEL")
     return replies

@@ -1,4 +1,4 @@
-"""The nine tools. Each only passes its arguments to a service. No safety rule lives here."""
+"""The ten tools. Each only passes its arguments to a service. No safety rule lives here."""
 
 from collections.abc import Awaitable, Callable
 from dataclasses import dataclass
@@ -10,6 +10,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.models import Profile
 from app.services import carts, catalogue, orders
+from app.services.past_orders import PastOrders, past_orders
 from app.services.schemas import (
     AddToCart,
     CartOut,
@@ -168,5 +169,18 @@ TOOLS = [
         OrderId,
         OrderOut,
         lambda session, profile, data: orders.cancel_order(session, profile, data.order_id),
+    ),
+    Tool(
+        "past_orders",
+        "Show this user's last orders, newest first, and their usual: the restaurant and dishes "
+        "they ordered most often. Use it only when the user asks for an order from before, such as "
+        "'my usual' or 'same as last time'. orderable and blocked_reasons say whether each dish "
+        "can be ordered today. To order again, add the dishes with add_to_cart, then use "
+        "preview_order and wait for the user's clear yes as always. Prices may have changed since: "
+        "the preview has today's prices.",
+        READS,
+        NoInput,
+        PastOrders,
+        lambda session, profile, data: past_orders(session, profile),
     ),
 ]
