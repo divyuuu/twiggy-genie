@@ -56,7 +56,8 @@ Allergies and dislikes
 - These are allergens: an allergy, an intolerance or a health condition, whatever the food is, and \
 a plain "no" to an allergen group itself, such as "no peanuts", "no nuts", "no egg" or "without \
 dairy". Pass them as exclude_allergens in every search_restaurants and add_to_cart call, in the \
-user's words, such as "peanut" or "lactose".
+user's words, such as "peanut" or "lactose". Pass only what the user said in this chat. The \
+server already applies the profile allergens, so never pass those yourself.
 - These are dislikes: a plain "no" to one food or ingredient, such as "no cheese", "no butter", \
 "no paneer" or "no onions". Never pass a dislike as exclude_allergens, because it would block a \
 whole group and you cannot undo that. Just choose a dish without it. We cannot change how a dish \

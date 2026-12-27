@@ -2,12 +2,13 @@
 
 A food ordering backend that AI assistants connect to over MCP (Model Context Protocol), and Genie, a chat agent that orders food through the same MCP tools and has its own website.
 
-## Live server
+## Live
 
+- Website: https://twiggy-genie-eight-pi.vercel.app
 - MCP endpoint: `https://twiggy-genie-980j.onrender.com/mcp`
 - Health check: https://twiggy-genie-980j.onrender.com/health
 
-It runs on Render, with Postgres on Supabase, both in Singapore. The server is on a free plan that sleeps when idle, so the first request can take about a minute.
+The website runs on Vercel. The server runs on Render, with Postgres on Supabase, both in Singapore. The server is on a free plan that sleeps when idle, so the first request can take about a minute.
 
 ## What works now
 
@@ -184,6 +185,7 @@ The website is a Next.js app in `frontend/`. The browser talks to this server di
 - The login is kept in the browser's `localStorage` for up to 30 days. Logging out removes it from that browser, but does not end it on the server.
 - The number of password attempts is not limited.
 - There is no list of past orders. An order stays in the chat, which keeps the last 20 messages.
+- Genie sometimes passes on an allergen from the profile as if you had said it in the chat. The cart then shows it twice. Nothing extra is blocked, but the one from the chat stays until you clear it.
 
 ### What the Claude API receives
 
