@@ -32,6 +32,7 @@ DAIRY_AND_GLUTEN = dish_where(lambda d: set(d["allergens"]) == {"dairy", "gluten
 ALLOWED_TOOLS = {
     "search_restaurants", "get_menu", "add_to_cart", "update_cart_item", "view_cart",
     "preview_order", "place_order", "track_order", "cancel_order",
+    "past_orders",
 }  # fmt: skip
 
 

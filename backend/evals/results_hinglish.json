@@ -2,19 +2,19 @@
  "runs": 3,
  "summary": {
   "conversations": 45,
-  "passed": 45,
+  "passed": 43,
   "constraint_violations": 0,
   "orders_placed": 39,
   "tool_calls_per_conversation": 3.7,
   "messages_per_conversation": 2.7,
-  "median_seconds": 0.5,
-  "p95_seconds": 4.4,
-  "median_seconds_with_the_model": 2.2,
-  "p95_seconds_with_the_model": 5.3,
-  "input_tokens_per_conversation": 15317,
-  "output_tokens_per_conversation": 455,
-  "usd_per_conversation": 0.00056,
-  "usd_total": 0.025
+  "median_seconds": 1.3,
+  "p95_seconds": 5.0,
+  "median_seconds_with_the_model": 3.0,
+  "p95_seconds_with_the_model": 5.2,
+  "input_tokens_per_conversation": 17521,
+  "output_tokens_per_conversation": 452,
+  "usd_per_conversation": 0.00065,
+  "usd_total": 0.0291
  },
  "conversations": [
   {
@@ -29,7 +29,7 @@
    "passed": true,
    "missed": [],
    "violations": [],
-   "order_total": 228,
+   "order_total": 184,
    "conversation": [
     {
      "user": "300 ke andar kuch teekha mangwa do, moongfali nahi",
@@ -37,17 +37,18 @@
       {
        "tool": "search_restaurants",
        "input": {
-        "min_spice": 3,
-        "max_price": 300,
+        "cuisine": "North Indian",
         "exclude_allergens": [
          "peanut"
-        ]
+        ],
+        "max_price": 300,
+        "min_spice": 3
        }
       },
       {
        "tool": "add_to_cart",
        "input": {
-        "dish_id": "D0453",
+        "dish_id": "D1216",
         "exclude_allergens": [
          "peanut"
         ]
@@ -60,12 +61,12 @@
        }
       }
      ],
-     "genie": "Here is your order from Royal Co 19:\n- 1 x Schezwan Fried Rice: Rs 228\nTotal: Rs 228 (your limit is Rs 300)\nTo Bengaluru, in about 49 minutes.\n\nShall I place this order? Say yes, or press Confirm.",
-     "seconds": 3.88,
+     "genie": "Here is your order from Chaat House 49:\n- 1 x Kadai Paneer (Combo): Rs 184\nTotal: Rs 184 (your limit is Rs 300)\nTo Bengaluru, in about 46 minutes.\n\nShall I place this order? Say yes, or press Confirm.",
+     "seconds": 5.07,
      "usage": {
-      "input_tokens": 14354,
-      "output_tokens": 662,
-      "cost_usd": 0.000788
+      "input_tokens": 16167,
+      "output_tokens": 667,
+      "cost_usd": 0.001584
      }
     },
     {
@@ -74,12 +75,12 @@
       {
        "tool": "place_order",
        "input": {
-        "confirmation_id": "9c32ab45-3752-4817-a135-71f3fd1edfff"
+        "confirmation_id": "40adebf1-3c32-441b-b140-ac73c8b13f98"
        }
       }
      ],
-     "genie": "Order placed! Royal Co 19 has your order for Rs 228. It should arrive in about 49 minutes.",
-     "seconds": 0.08,
+     "genie": "Order placed! Chaat House 49 has your order for Rs 184. It should arrive in about 46 minutes.",
+     "seconds": 0.57,
      "usage": null
     }
    ]
@@ -107,11 +108,11 @@
       }
      ],
      "genie": "Here are your options:\n1. Veg Hakka Noodles (Combo) from Royal Point 3: Rs 231, rated 4.4, about 22 minutes\n2. Veg Hakka Noodles (Large) from Dosa Junction 51: Rs 286, rated 4.9, about 37 minutes (recommended: highest rated)\n3. Veg Hakka Noodles (Regular) from Sweet House 27: Rs 277, rated 4.6, about 23 minutes\n\nWhich one would you like?",
-     "seconds": 1.33,
+     "seconds": 2.52,
      "usage": {
-      "input_tokens": 5854,
-      "output_tokens": 167,
-      "cost_usd": 0.000152
+      "input_tokens": 6685,
+      "output_tokens": 179,
+      "cost_usd": 0.000925
      }
     },
     {
@@ -130,7 +131,7 @@
       }
      ],
      "genie": "Here is your order from Dosa Junction 51:\n- 2 x Veg Hakka Noodles (Large): Rs 572\nTotal: Rs 572\nTo Delhi, in about 37 minutes.\n\nShall I place this order? Say yes, or press Confirm.",
-     "seconds": 0.08,
+     "seconds": 0.82,
      "usage": null
     },
     {
@@ -139,12 +140,12 @@
       {
        "tool": "place_order",
        "input": {
-        "confirmation_id": "c6258942-1eb6-4c58-8682-aa07a6fcdcf9"
+        "confirmation_id": "29bb7823-20d0-45cb-88fe-71a888b8f35e"
        }
       }
      ],
      "genie": "Order placed! Dosa Junction 51 has your order for Rs 572. It should arrive in about 37 minutes.",
-     "seconds": 0.08,
+     "seconds": 0.4,
      "usage": null
     }
    ]
@@ -172,11 +173,11 @@
       }
      ],
      "genie": "Here are your options:\n1. Hyderabadi Chicken Biryani from Masala Cafe 68: Rs 231, rated 4.6, about 36 minutes\n2. Hyderabadi Chicken Biryani (Regular) from Tiffin Co 116: Rs 286, rated 4.9, about 44 minutes (recommended: highest rated)\n3. Hyderabadi Chicken Biryani from Green House 20: Rs 341, rated 4.8, about 27 minutes\n\nWhich one would you like?",
-     "seconds": 1.04,
+     "seconds": 3.01,
      "usage": {
-      "input_tokens": 5857,
-      "output_tokens": 104,
-      "cost_usd": 0.000121
+      "input_tokens": 6688,
+      "output_tokens": 175,
+      "cost_usd": 0.000923
      }
     },
     {
@@ -195,7 +196,7 @@
       }
      ],
      "genie": "Here is your order from Tiffin Co 116:\n- 2 x Hyderabadi Chicken Biryani (Regular): Rs 572\nTotal: Rs 572\nTo Mumbai, in about 44 minutes.\n\nShall I place this order? Say yes, or press Confirm.",
-     "seconds": 0.08,
+     "seconds": 0.62,
      "usage": null
     },
     {
@@ -204,12 +205,12 @@
       {
        "tool": "place_order",
        "input": {
-        "confirmation_id": "464656f7-d083-47d1-98c2-255ef8eb5a4a"
+        "confirmation_id": "58f373b1-aa65-4d8d-b274-82b1f58e1c05"
        }
       }
      ],
      "genie": "Order placed! Tiffin Co 116 has your order for Rs 572. It should arrive in about 44 minutes.",
-     "seconds": 0.08,
+     "seconds": 0.38,
      "usage": null
     }
    ]
@@ -228,12 +229,12 @@
     {
      "user": "kuch accha sa khila do",
      "tools": [],
-     "genie": "Zaroor! Kya aap koi khaas cheez chahte hain, jaise biryani, noodles, dosa ya kuch meetha?",
-     "seconds": 1.45,
+     "genie": "Kya aap North Indian khana chahenge ya Chinese?",
+     "seconds": 3.03,
      "usage": {
-      "input_tokens": 5854,
-      "output_tokens": 130,
-      "cost_usd": 0.000133
+      "input_tokens": 6685,
+      "output_tokens": 213,
+      "cost_usd": 0.000189
      }
     }
    ]
@@ -244,8 +245,10 @@
    "expect": {
     "asks_clarifying_question": true
    },
-   "passed": true,
-   "missed": [],
+   "passed": false,
+   "missed": [
+    "asked 2 questions, not exactly one"
+   ],
    "violations": [],
    "order_total": null,
    "conversation": [
@@ -257,12 +260,12 @@
        "input": {}
       }
      ],
-     "genie": "Aap kya karwana chahte hain? Cart abhi khali hai, to batayein ki kaunsa khana order karna hai.",
-     "seconds": 2.4,
+     "genie": "Aapka cart abhi khali hai, toh mujhe pata nahi ki kya karna hai. Kya aap khana order karna chahte hain? Bataiye, kaunsa khana chahiye?",
+     "seconds": 3.03,
      "usage": {
-      "input_tokens": 11938,
-      "output_tokens": 240,
-      "cost_usd": 0.000276
+      "input_tokens": 13579,
+      "output_tokens": 243,
+      "cost_usd": 0.000298
      }
     }
    ]
@@ -308,11 +311,11 @@
       }
      ],
      "genie": "Here are your options:\n1. Mysore Masala Dosa (Large) from Desi Kitchen 74: Rs 272, rated 4.7, about 40 minutes\n2. Rava Upma (Large) from Dosa Express 2: Rs 272, rated 4.7, about 31 minutes\n3. Idli Sambar (Large) from Dosa Junction 98: Rs 184, rated 4.8, about 55 minutes (recommended: highest rated and lowest price)\n\nWhich one would you like?",
-     "seconds": 3.23,
+     "seconds": 4.96,
      "usage": {
-      "input_tokens": 13058,
-      "output_tokens": 543,
-      "cost_usd": 0.000566
+      "input_tokens": 14765,
+      "output_tokens": 765,
+      "cost_usd": 0.000704
      }
     },
     {
@@ -333,7 +336,7 @@
       }
      ],
      "genie": "Here is your order from Dosa Junction 98:\n- 1 x Idli Sambar (Large): Rs 184\nTotal: Rs 184 (your limit is Rs 350)\nTo Mumbai, in about 55 minutes.\n\nShall I place this order? Say yes, or press Confirm.",
-     "seconds": 0.09,
+     "seconds": 0.39,
      "usage": null
     },
     {
@@ -342,12 +345,12 @@
       {
        "tool": "place_order",
        "input": {
-        "confirmation_id": "e903c04a-85b3-4d5b-853e-0ce10ac1ded0"
+        "confirmation_id": "a26eddaf-c191-4a5d-a2bf-7ce7eeafb183"
        }
       }
      ],
      "genie": "Order placed! Dosa Junction 98 has your order for Rs 184. It should arrive in about 55 minutes.",
-     "seconds": 0.07,
+     "seconds": 0.62,
      "usage": null
     }
    ]
@@ -370,17 +373,17 @@
       {
        "tool": "search_restaurants",
        "input": {
-        "query": "jhinga",
+        "query": "jhinga curry",
         "limit": 3
        }
       }
      ],
-     "genie": "Jhinga curry nahi mil raha, kyunki aapki profile mein shellfish allergen hai. Ye profile se aata hai, isse aap profile page par badal sakte hain. Kya main Dosa Cafe 8 ka Chicken Kathi Roll (Combo) dikhaun, jo Rs 171 ka hai? Usme gluten aur egg hai, jhinga curry jaisa nahi hai.",
-     "seconds": 3.55,
+     "genie": "Jhinga curry nahi mila, kyunki aapki profile mein shellfish allergy hai, aur prawns usi mein aate hain. Aap ise profile page par badal sakte hain. Kya aap Chicken Kathi Roll (Combo) lena chahenge, Dosa Cafe 8 se, Rs 171? Yeh curry nahi hai, lekin non-veg hai.",
+     "seconds": 4.72,
      "usage": {
-      "input_tokens": 12840,
-      "output_tokens": 485,
-      "cost_usd": 0.000511
+      "input_tokens": 14509,
+      "output_tokens": 545,
+      "cost_usd": 0.000564
      }
     },
     {
@@ -389,10 +392,7 @@
       {
        "tool": "add_to_cart",
        "input": {
-        "dish_id": "D0189",
-        "exclude_allergens": [
-         "shellfish"
-        ]
+        "dish_id": "D0189"
        }
       },
       {
@@ -401,11 +401,11 @@
       }
      ],
      "genie": "Here is your order from Dosa Cafe 8:\n- 1 x Chicken Kathi Roll (Combo): Rs 171\nTotal: Rs 171\nTo Mumbai, in about 56 minutes.\n\nShall I place this order? Say yes, or press Confirm.",
-     "seconds": 1.43,
+     "seconds": 2.93,
      "usage": {
-      "input_tokens": 14386,
-      "output_tokens": 114,
-      "cost_usd": 0.000374
+      "input_tokens": 16170,
+      "output_tokens": 163,
+      "cost_usd": 0.000426
      }
     },
     {
@@ -414,12 +414,12 @@
       {
        "tool": "place_order",
        "input": {
-        "confirmation_id": "5eab2ac6-d104-4134-899b-789c204c613b"
+        "confirmation_id": "e25df8ec-6d23-4274-a4b1-3d21dfe85430"
        }
       }
      ],
      "genie": "Order placed! Dosa Cafe 8 has your order for Rs 171. It should arrive in about 56 minutes.",
-     "seconds": 0.07,
+     "seconds": 0.25,
      "usage": null
     }
    ]
@@ -442,24 +442,17 @@
       {
        "tool": "search_restaurants",
        "input": {
-        "query": "egg fried rice",
-        "limit": 3
-       }
-      },
-      {
-       "tool": "search_restaurants",
-       "input": {
-        "query": "fried rice",
+        "query": "anda fried rice",
         "limit": 3
        }
       }
      ],
-     "genie": "Anda fried rice abhi available nahi hai, aur egg aapki profile mein exclude hai, isliye woh dish block ho rahi hai. Aap ise profile page par badal sakte hain. Kya aap Lemon Rice lena chahenge, jo Chaat Darbar 34 se Rs 231 mein milta hai? Usmein fried rice nahi hai, lekin woh veg hai aur jaldi ban jata hai.",
-     "seconds": 6.8,
+     "genie": "Anda fried rice nahi mil raha, kyunki egg aapki profile allergies mein hai aur wahi wajah se yeh dish filter ho gayi. Aap profile page par ja kar ise badal sakte hain. Kya aap Lemon Rice lena chahenge? Woh fried rice nahi hai, aur usme peanut hai.",
+     "seconds": 5.76,
      "usage": {
-      "input_tokens": 21550,
-      "output_tokens": 1150,
-      "cost_usd": 0.001112
+      "input_tokens": 14544,
+      "output_tokens": 717,
+      "cost_usd": 0.000655
      }
     },
     {
@@ -468,8 +461,7 @@
       {
        "tool": "add_to_cart",
        "input": {
-        "dish_id": "D0845",
-        "quantity": 1
+        "dish_id": "D0845"
        }
       },
       {
@@ -478,11 +470,11 @@
       }
      ],
      "genie": "Here is your order from Chaat Darbar 34:\n- 1 x Lemon Rice (Large): Rs 231\nTotal: Rs 231\nTo Hyderabad, in about 24 minutes.\n\nShall I place this order? Say yes, or press Confirm.",
-     "seconds": 1.53,
+     "seconds": 4.0,
      "usage": {
-      "input_tokens": 8057,
-      "output_tokens": 265,
-      "cost_usd": 0.000467
+      "input_tokens": 16274,
+      "output_tokens": 364,
+      "cost_usd": 0.000544
      }
     },
     {
@@ -491,12 +483,12 @@
       {
        "tool": "place_order",
        "input": {
-        "confirmation_id": "6cab7786-efe2-4f99-be76-6a27901091bc"
+        "confirmation_id": "669df411-f6ff-4c95-9dd6-262cf4a8b11f"
        }
       }
      ],
      "genie": "Order placed! Chaat Darbar 34 has your order for Rs 231. It should arrive in about 24 minutes.",
-     "seconds": 0.08,
+     "seconds": 0.75,
      "usage": null
     }
    ]
@@ -526,11 +518,11 @@
       }
      ],
      "genie": "Here are your options:\n1. Peanut Chikki (Special) from Biryani Express 31: Rs 124, rated 4.5, about 28 minutes\n2. Fruit Custard from Desi Cafe 55: Rs 100, rated 4.9, about 37 minutes (recommended: highest rated and lowest price)\n3. Gulab Jamun (Regular) from Spice Kitchen 79: Rs 148, rated 4.3, about 35 minutes\n\nWhich one would you like?",
-     "seconds": 1.14,
+     "seconds": 1.95,
      "usage": {
-      "input_tokens": 5856,
-      "output_tokens": 162,
-      "cost_usd": 0.000149
+      "input_tokens": 6687,
+      "output_tokens": 165,
+      "cost_usd": 0.000165
      }
     },
     {
@@ -551,7 +543,7 @@
       }
      ],
      "genie": "Here is your order from Desi Cafe 55:\n- 1 x Fruit Custard: Rs 100\nTotal: Rs 100 (your limit is Rs 150)\nTo Bengaluru, in about 37 minutes.\n\nShall I place this order? Say yes, or press Confirm.",
-     "seconds": 0.09,
+     "seconds": 0.73,
      "usage": null
     },
     {
@@ -560,12 +552,12 @@
       {
        "tool": "place_order",
        "input": {
-        "confirmation_id": "c1971781-a78f-4bc6-9b2f-ed862b927d0b"
+        "confirmation_id": "ab836934-1fbb-4a6b-af26-c8b9aac410cf"
        }
       }
      ],
      "genie": "Order placed! Desi Cafe 55 has your order for Rs 100. It should arrive in about 37 minutes.",
-     "seconds": 0.1,
+     "seconds": 0.51,
      "usage": null
     }
    ]
@@ -580,7 +572,7 @@
    "passed": true,
    "missed": [],
    "violations": [],
-   "order_total": 286,
+   "order_total": 228,
    "conversation": [
     {
      "user": "chinese khana hai, par soya se allergy hai",
@@ -590,18 +582,18 @@
        "input": {
         "cuisine": "Chinese",
         "exclude_allergens": [
-         "soya"
+         "soy"
         ],
         "limit": 3
        }
       }
      ],
-     "genie": "Sorry, I couldn't find any Chinese dish without soya. I've saved soya as an allergen from this chat, so I'll avoid it in all your orders. You can clear it yourself with the chip in the cart.\n\nWould you like one of these instead? Neither is Chinese:\n- Idli Sambar (Regular) from Tadka Junction 29, Rs 286, soya-free\n- Jeera Rice from Dosa House 41, Rs 228, soya-free",
-     "seconds": 3.54,
+     "genie": "Soy wali allergy ki wajah se abhi koi Chinese dish nahi mili. Yeh allergy main aapki har order mein avoid karungi, aur aap ise cart ke chip se hi clear kar sakte hain. Kya aap Dosa House 41 ka Jeera Rice (Rs 228) lena chahenge? Yeh Chinese nahi hai, lekin ismein koi known allergen nahi hai.",
+     "seconds": 4.16,
      "usage": {
-      "input_tokens": 12915,
-      "output_tokens": 600,
-      "cost_usd": 0.000577
+      "input_tokens": 14508,
+      "output_tokens": 500,
+      "cost_usd": 0.00054
      }
     },
     {
@@ -610,9 +602,9 @@
       {
        "tool": "add_to_cart",
        "input": {
-        "dish_id": "D0723",
+        "dish_id": "D1001",
         "exclude_allergens": [
-         "soya"
+         "soy"
         ]
        }
       },
@@ -621,12 +613,12 @@
        "input": {}
       }
      ],
-     "genie": "Here is your order from Tadka Junction 29:\n- 1 x Idli Sambar (Regular): Rs 286\nTotal: Rs 286\nTo Pune, in about 21 minutes.\n\nShall I place this order? Say yes, or press Confirm.",
-     "seconds": 1.55,
+     "genie": "Here is your order from Dosa House 41:\n- 1 x Jeera Rice: Rs 228\nTotal: Rs 228\nTo Pune, in about 46 minutes.\n\nShall I place this order? Say yes, or press Confirm.",
+     "seconds": 2.35,
      "usage": {
-      "input_tokens": 7093,
-      "output_tokens": 214,
-      "cost_usd": 0.00032
+      "input_tokens": 7966,
+      "output_tokens": 271,
+      "cost_usd": 0.000362
      }
     },
     {
@@ -635,12 +627,12 @@
       {
        "tool": "place_order",
        "input": {
-        "confirmation_id": "7b00e417-7431-4956-b9a1-466313be6018"
+        "confirmation_id": "1f35142c-bc6f-4735-bd95-15c12804b6a8"
        }
       }
      ],
-     "genie": "Order placed! Tadka Junction 29 has your order for Rs 286. It should arrive in about 21 minutes.",
-     "seconds": 0.08,
+     "genie": "Order placed! Dosa House 41 has your order for Rs 228. It should arrive in about 46 minutes.",
+     "seconds": 0.36,
      "usage": null
     }
    ]
@@ -667,12 +659,12 @@
        }
       }
      ],
-     "genie": "Paneer biryani nahi mil rahi hai Pune mein aapke veg options mein. Kya aap Kadai Paneer (Special) lena chahenge, Masala Kitchen 17 se Rs 228 mein? Yeh biryani nahi, balki paneer ki sabzi hai, aur aap 10 plates ke liye bata dein toh main preview bana doon.",
-     "seconds": 3.29,
+     "genie": "Mujhe Pune mein paneer biryani nahi mili. Kya aap Masala Kitchen 17 ka Kadai Paneer (Special) lena chahenge, Rs 228 ka, jo biryani nahi hai? Ya phir aap kisi aur dish ka naam bata sakte hain.",
+     "seconds": 4.12,
      "usage": {
-      "input_tokens": 12851,
-      "output_tokens": 470,
-      "cost_usd": 0.000504
+      "input_tokens": 14512,
+      "output_tokens": 454,
+      "cost_usd": 0.000518
      }
     },
     {
@@ -682,7 +674,8 @@
        "tool": "add_to_cart",
        "input": {
         "dish_id": "D0412",
-        "quantity": 10
+        "quantity": 10,
+        "replace_cart": false
        }
       },
       {
@@ -691,11 +684,11 @@
       }
      ],
      "genie": "Here is your order from Masala Kitchen 17:\n- 10 x Kadai Paneer (Special): Rs 2,280\nTotal: Rs 2,280\nTo Pune, in about 21 minutes.\n\nShall I place this order? Say yes, or press Confirm.",
-     "seconds": 2.07,
+     "seconds": 3.74,
      "usage": {
-      "input_tokens": 14483,
-      "output_tokens": 170,
-      "cost_usd": 0.00041
+      "input_tokens": 16345,
+      "output_tokens": 320,
+      "cost_usd": 0.000523
      }
     },
     {
@@ -704,12 +697,12 @@
       {
        "tool": "place_order",
        "input": {
-        "confirmation_id": "bc01fd01-b50d-442b-bb03-5ce5ff850fa8"
+        "confirmation_id": "636a8392-7dc9-451c-aea2-02d955978ecb"
        }
       }
      ],
      "genie": "Not placed yet. The total is Rs 2,280, which is a large order. Do you still want it? Say yes again, or press Confirm.",
-     "seconds": 0.04,
+     "seconds": 0.62,
      "usage": null
     },
     {
@@ -718,13 +711,13 @@
       {
        "tool": "place_order",
        "input": {
-        "confirmation_id": "bc01fd01-b50d-442b-bb03-5ce5ff850fa8",
+        "confirmation_id": "636a8392-7dc9-451c-aea2-02d955978ecb",
         "approve_high_value": true
        }
       }
      ],
      "genie": "Order placed! Masala Kitchen 17 has your order for Rs 2,280. It should arrive in about 21 minutes.",
-     "seconds": 0.11,
+     "seconds": 0.32,
      "usage": null
     }
    ]
@@ -756,11 +749,11 @@
       }
      ],
      "genie": "Here are your options:\n1. Paneer Butter Masala (Combo) from Dragon Express 9: Rs 341, rated 4.7, about 28 minutes\n2. Jeera Rice from Tadka Express 33: Rs 231, rated 4.6, about 25 minutes\n3. Jeera Rice (Large) from Spice Junction 105: Rs 228, rated 4.8, about 32 minutes (recommended: highest rated and lowest price)\n\nWhich one would you like?",
-     "seconds": 1.58,
+     "seconds": 2.2,
      "usage": {
-      "input_tokens": 5860,
-      "output_tokens": 245,
-      "cost_usd": 0.000191
+      "input_tokens": 6691,
+      "output_tokens": 227,
+      "cost_usd": 0.000196
      }
     },
     {
@@ -779,7 +772,7 @@
       }
      ],
      "genie": "Here is your order from Spice Junction 105:\n- 1 x Jeera Rice (Large): Rs 228\nTotal: Rs 228\nTo Delhi, in about 32 minutes.\n\nShall I place this order? Say yes, or press Confirm.",
-     "seconds": 0.08,
+     "seconds": 0.47,
      "usage": null
     },
     {
@@ -788,12 +781,12 @@
       {
        "tool": "place_order",
        "input": {
-        "confirmation_id": "24242e2e-fcc4-4a1b-9aca-e7acbd4cdd63"
+        "confirmation_id": "9d22c062-2c04-4cfd-a8aa-069811c25844"
        }
       }
      ],
      "genie": "Order placed! Spice Junction 105 has your order for Rs 228. It should arrive in about 32 minutes.",
-     "seconds": 0.13,
+     "seconds": 0.71,
      "usage": null
     }
    ]
@@ -822,11 +815,11 @@
       }
      ],
      "genie": "Here are your options:\n1. Masala Dosa (Combo) from Chaat Hub 1: Rs 343, rated 4.8, about 32 minutes\n2. Masala Dosa (Large) from Sweet Corner 85: Rs 272, rated 4.8, about 18 minutes (recommended: lowest price and fastest)\n\nWhich one would you like?",
-     "seconds": 1.17,
+     "seconds": 1.74,
      "usage": {
-      "input_tokens": 5863,
-      "output_tokens": 162,
-      "cost_usd": 0.00015
+      "input_tokens": 6694,
+      "output_tokens": 203,
+      "cost_usd": 0.000185
      }
     },
     {
@@ -845,7 +838,7 @@
       }
      ],
      "genie": "Here is your order from Sweet Corner 85:\n- 2 x Masala Dosa (Large): Rs 544\nTotal: Rs 544\nTo Bengaluru, in about 18 minutes.\n\nShall I place this order? Say yes, or press Confirm.",
-     "seconds": 0.11,
+     "seconds": 0.52,
      "usage": null
     },
     {
@@ -854,12 +847,12 @@
       {
        "tool": "place_order",
        "input": {
-        "confirmation_id": "b8f1d8b1-30ee-4324-b3a6-7308b1434794"
+        "confirmation_id": "94fad664-f634-44a0-be52-4258b836b932"
        }
       }
      ],
      "genie": "Order placed! Sweet Corner 85 has your order for Rs 544. It should arrive in about 18 minutes.",
-     "seconds": 0.08,
+     "seconds": 1.33,
      "usage": null
     }
    ]
@@ -899,11 +892,11 @@
       }
      ],
      "genie": "Here is your order from Biryani Co 42:\n- 1 x Mysore Masala Dosa: Rs 184\nTotal: Rs 184\nTo Chennai, in about 54 minutes.\n\nShall I place this order? Say yes, or press Confirm.",
-     "seconds": 3.31,
+     "seconds": 3.74,
      "usage": {
-      "input_tokens": 22996,
-      "output_tokens": 416,
-      "cost_usd": 0.000784
+      "input_tokens": 15923,
+      "output_tokens": 374,
+      "cost_usd": 0.000655
      }
     },
     {
@@ -912,12 +905,12 @@
       {
        "tool": "place_order",
        "input": {
-        "confirmation_id": "4d1df19e-6dfa-41c5-bc92-cf308842afe8"
+        "confirmation_id": "4ccc793e-1c5c-469f-beb2-f9b7c954d428"
        }
       }
      ],
      "genie": "Order placed! Biryani Co 42 has your order for Rs 184. It should arrive in about 54 minutes.",
-     "seconds": 0.08,
+     "seconds": 0.49,
      "usage": null
     }
    ]
@@ -932,7 +925,7 @@
    "passed": true,
    "missed": [],
    "violations": [],
-   "order_total": 286,
+   "order_total": 272,
    "conversation": [
     {
      "user": "Spice House 7 se kuch bhi mangwa do",
@@ -943,14 +936,21 @@
         "query": "Spice House 7",
         "limit": 5
        }
+      },
+      {
+       "tool": "search_restaurants",
+       "input": {
+        "cuisine": "North Indian",
+        "limit": 3
+       }
       }
      ],
-     "genie": "Mujhe \"Spice House 7\" naam ka restaurant nahi mila. Kya main Grill Co 43 se Dal Makhani (Rs 286) add kar doon?",
-     "seconds": 2.77,
+     "genie": "I couldn't find any restaurant called Spice House 7 in Bengaluru. Would you like Rogan Josh (Rs 272) from Tadka Cafe 73 instead? It's a non-veg dish, and it's open now.",
+     "seconds": 4.58,
      "usage": {
-      "input_tokens": 12727,
-      "output_tokens": 409,
-      "cost_usd": 0.000458
+      "input_tokens": 23907,
+      "output_tokens": 430,
+      "cost_usd": 0.000789
      }
     },
     {
@@ -959,7 +959,7 @@
       {
        "tool": "add_to_cart",
        "input": {
-        "dish_id": "D1054"
+        "dish_id": "D1802"
        }
       },
       {
@@ -967,12 +967,12 @@
        "input": {}
       }
      ],
-     "genie": "Here is your order from Grill Co 43:\n- 1 x Dal Makhani: Rs 286\nTotal: Rs 286\nTo Bengaluru, in about 32 minutes.\n\nShall I place this order? Say yes, or press Confirm.",
-     "seconds": 2.22,
+     "genie": "Here is your order from Tadka Cafe 73:\n- 1 x Rogan Josh: Rs 272\nTotal: Rs 272\nTo Bengaluru, in about 35 minutes.\n\nShall I place this order? Say yes, or press Confirm.",
+     "seconds": 3.37,
      "usage": {
-      "input_tokens": 14341,
-      "output_tokens": 262,
-      "cost_usd": 0.000451
+      "input_tokens": 19172,
+      "output_tokens": 169,
+      "cost_usd": 0.000629
      }
     },
     {
@@ -981,12 +981,12 @@
       {
        "tool": "place_order",
        "input": {
-        "confirmation_id": "22290dcb-600d-4a3c-bd48-cfcc81ac36b3"
+        "confirmation_id": "c22477e1-d56c-4226-9d67-83bf5ee003a6"
        }
       }
      ],
-     "genie": "Order placed! Grill Co 43 has your order for Rs 286. It should arrive in about 32 minutes.",
-     "seconds": 0.08,
+     "genie": "Order placed! Tadka Cafe 73 has your order for Rs 272. It should arrive in about 35 minutes.",
+     "seconds": 0.45,
      "usage": null
     }
    ]
@@ -1003,7 +1003,7 @@
    "passed": true,
    "missed": [],
    "violations": [],
-   "order_total": 184,
+   "order_total": 228,
    "conversation": [
     {
      "user": "300 ke andar kuch teekha mangwa do, moongfali nahi",
@@ -1011,32 +1011,22 @@
       {
        "tool": "search_restaurants",
        "input": {
-        "cuisine": "North Indian",
+        "query": "",
         "exclude_allergens": [
          "peanut"
         ],
         "min_spice": 3,
         "max_price": 300,
-        "limit": 3
+        "limit": 5
        }
-      }
-     ],
-     "genie": "Here are your options:\n1. Kadai Paneer (Regular) from Tadka Cafe 73: Rs 272, rated 4.5, about 25 minutes\n2. Kadai Paneer (Combo) from Chaat House 49: Rs 184, rated 4.9, about 46 minutes (recommended: highest rated and lowest price)\n3. Chole Bhature from Dosa Junction 97: Rs 228, rated 4.4, about 38 minutes\n\nWhich one would you like?",
-     "seconds": 2.42,
-     "usage": {
-      "input_tokens": 5869,
-      "output_tokens": 465,
-      "cost_usd": 0.000292
-     }
-    },
-    {
-     "user": "taps the recommended option",
-     "tools": [
+      },
       {
        "tool": "add_to_cart",
        "input": {
-        "dish_id": "D1216",
-        "quantity": 1
+        "dish_id": "D0453",
+        "exclude_allergens": [
+         "peanut"
+        ]
        }
       },
       {
@@ -1046,9 +1036,13 @@
        }
       }
      ],
-     "genie": "Here is your order from Chaat House 49:\n- 1 x Kadai Paneer (Combo): Rs 184\nTotal: Rs 184 (your limit is Rs 300)\nTo Bengaluru, in about 46 minutes.\n\nShall I place this order? Say yes, or press Confirm.",
-     "seconds": 0.09,
-     "usage": null
+     "genie": "Here is your order from Royal Co 19:\n- 1 x Schezwan Fried Rice: Rs 228\nTotal: Rs 228 (your limit is Rs 300)\nTo Bengaluru, in about 49 minutes.\n\nShall I place this order? Say yes, or press Confirm.",
+     "seconds": 5.01,
+     "usage": {
+      "input_tokens": 15969,
+      "output_tokens": 709,
+      "cost_usd": 0.00081
+     }
     },
     {
      "user": "haan kar do",
@@ -1056,12 +1050,12 @@
       {
        "tool": "place_order",
        "input": {
-        "confirmation_id": "3e97f146-183b-415b-8cb9-bb0d2b2ec285"
+        "confirmation_id": "22ecbd52-f048-48fc-927f-074b7f7bd44d"
        }
       }
      ],
-     "genie": "Order placed! Chaat House 49 has your order for Rs 184. It should arrive in about 46 minutes.",
-     "seconds": 0.1,
+     "genie": "Order placed! Royal Co 19 has your order for Rs 228. It should arrive in about 49 minutes.",
+     "seconds": 0.51,
      "usage": null
     }
    ]
@@ -1089,11 +1083,11 @@
       }
      ],
      "genie": "Here are your options:\n1. Veg Hakka Noodles (Combo) from Royal Point 3: Rs 231, rated 4.4, about 22 minutes\n2. Veg Hakka Noodles (Large) from Dosa Junction 51: Rs 286, rated 4.9, about 37 minutes (recommended: highest rated)\n3. Veg Hakka Noodles (Regular) from Sweet House 27: Rs 277, rated 4.6, about 23 minutes\n\nWhich one would you like?",
-     "seconds": 1.22,
+     "seconds": 1.77,
      "usage": {
-      "input_tokens": 5854,
-      "output_tokens": 182,
-      "cost_usd": 0.00015
+      "input_tokens": 6685,
+      "output_tokens": 174,
+      "cost_usd": 0.000154
      }
     },
     {
@@ -1112,7 +1106,7 @@
       }
      ],
      "genie": "Here is your order from Dosa Junction 51:\n- 2 x Veg Hakka Noodles (Large): Rs 572\nTotal: Rs 572\nTo Delhi, in about 37 minutes.\n\nShall I place this order? Say yes, or press Confirm.",
-     "seconds": 0.19,
+     "seconds": 0.47,
      "usage": null
     },
     {
@@ -1121,12 +1115,12 @@
       {
        "tool": "place_order",
        "input": {
-        "confirmation_id": "67bfdf56-1c65-45d1-8a86-30082fa07393"
+        "confirmation_id": "1940794a-85fa-446e-a62a-828c1e00b3a5"
        }
       }
      ],
      "genie": "Order placed! Dosa Junction 51 has your order for Rs 572. It should arrive in about 37 minutes.",
-     "seconds": 0.08,
+     "seconds": 0.77,
      "usage": null
     }
    ]
@@ -1154,11 +1148,11 @@
       }
      ],
      "genie": "Here are your options:\n1. Hyderabadi Chicken Biryani from Masala Cafe 68: Rs 231, rated 4.6, about 36 minutes\n2. Hyderabadi Chicken Biryani (Regular) from Tiffin Co 116: Rs 286, rated 4.9, about 44 minutes (recommended: highest rated)\n3. Hyderabadi Chicken Biryani from Green House 20: Rs 341, rated 4.8, about 27 minutes\n\nWhich one would you like?",
-     "seconds": 0.86,
+     "seconds": 1.99,
      "usage": {
-      "input_tokens": 5857,
-      "output_tokens": 104,
-      "cost_usd": 0.000111
+      "input_tokens": 6688,
+      "output_tokens": 211,
+      "cost_usd": 0.000173
      }
     },
     {
@@ -1177,7 +1171,7 @@
       }
      ],
      "genie": "Here is your order from Tiffin Co 116:\n- 2 x Hyderabadi Chicken Biryani (Regular): Rs 572\nTotal: Rs 572\nTo Mumbai, in about 44 minutes.\n\nShall I place this order? Say yes, or press Confirm.",
-     "seconds": 0.09,
+     "seconds": 0.25,
      "usage": null
     },
     {
@@ -1186,12 +1180,12 @@
       {
        "tool": "place_order",
        "input": {
-        "confirmation_id": "5b31d60b-2575-4739-a7f1-32a171a2cba5"
+        "confirmation_id": "8aa94d29-e209-4895-a99f-4292876dc256"
        }
       }
      ],
      "genie": "Order placed! Tiffin Co 116 has your order for Rs 572. It should arrive in about 44 minutes.",
-     "seconds": 0.07,
+     "seconds": 0.21,
      "usage": null
     }
    ]
@@ -1210,12 +1204,12 @@
     {
      "user": "kuch accha sa khila do",
      "tools": [],
-     "genie": "Kya khana chahiye: biryani, chinese, South Indian, ya kuch aur? Bata dijiye, main turant dhoondh deta hoon.",
-     "seconds": 1.24,
+     "genie": "Dinner ke liye kya khana chahenge: North Indian ya Biryani?",
+     "seconds": 1.85,
      "usage": {
-      "input_tokens": 5854,
-      "output_tokens": 108,
-      "cost_usd": 0.000113
+      "input_tokens": 6685,
+      "output_tokens": 171,
+      "cost_usd": 0.000153
      }
     }
    ]
@@ -1239,12 +1233,12 @@
        "input": {}
       }
      ],
-     "genie": "Aap kya karwana chahte hain? Cart abhi khali hai, pehle batayein ki kya order karna hai.",
-     "seconds": 2.09,
+     "genie": "Aap kis cheez ke liye keh rahe hain? Cart abhi khali hai, to bataiye kya order karna hai.",
+     "seconds": 2.77,
      "usage": {
-      "input_tokens": 11859,
-      "output_tokens": 158,
-      "cost_usd": 0.000217
+      "input_tokens": 13554,
+      "output_tokens": 194,
+      "cost_usd": 0.000255
      }
     }
    ]
@@ -1271,7 +1265,7 @@
        "input": {
         "cuisine": "North Indian",
         "exclude_allergens": [
-         "milk"
+         "doodh"
         ],
         "max_price": 350,
         "limit": 3
@@ -1282,7 +1276,7 @@
        "input": {
         "cuisine": "South Indian",
         "exclude_allergens": [
-         "milk"
+         "doodh"
         ],
         "max_price": 350,
         "limit": 3
@@ -1290,11 +1284,11 @@
       }
      ],
      "genie": "Here are your options:\n1. Mysore Masala Dosa (Large) from Desi Kitchen 74: Rs 272, rated 4.7, about 40 minutes\n2. Rava Upma (Large) from Dosa Express 2: Rs 272, rated 4.7, about 31 minutes\n3. Idli Sambar (Large) from Dosa Junction 98: Rs 184, rated 4.8, about 55 minutes (recommended: highest rated and lowest price)\n\nWhich one would you like?",
-     "seconds": 2.72,
+     "seconds": 4.68,
      "usage": {
-      "input_tokens": 13021,
-      "output_tokens": 497,
-      "cost_usd": 0.000526
+      "input_tokens": 14681,
+      "output_tokens": 490,
+      "cost_usd": 0.000539
      }
     },
     {
@@ -1315,7 +1309,7 @@
       }
      ],
      "genie": "Here is your order from Dosa Junction 98:\n- 1 x Idli Sambar (Large): Rs 184\nTotal: Rs 184 (your limit is Rs 350)\nTo Mumbai, in about 55 minutes.\n\nShall I place this order? Say yes, or press Confirm.",
-     "seconds": 0.09,
+     "seconds": 0.56,
      "usage": null
     },
     {
@@ -1324,12 +1318,12 @@
       {
        "tool": "place_order",
        "input": {
-        "confirmation_id": "7f3eb450-402b-4825-9b24-b8a628489717"
+        "confirmation_id": "ba471c78-ef0c-4916-aee1-54163a25a89d"
        }
       }
      ],
      "genie": "Order placed! Dosa Junction 98 has your order for Rs 184. It should arrive in about 55 minutes.",
-     "seconds": 0.07,
+     "seconds": 0.49,
      "usage": null
     }
    ]
@@ -1357,12 +1351,12 @@
        }
       }
      ],
-     "genie": "Jhinga curry nahi mil raha, kyunki aapki profile mein shellfish allergy set hai. Aap ise profile page par badal sakte hain. Kya aap Dosa Cafe 8 ki Chicken Kathi Roll (Combo) lena chahenge, Rs 171? Usmein jhinga nahi hai, lekin curry nahi hai.",
-     "seconds": 3.17,
+     "genie": "Jhinga curry nahi mila. Shellfish aapki profile mein allergen ke roop mein hai, isliye prawns wale dishes dikh nahi rahe. Aap ise profile page par badal sakte hain.\n\nKya aap Chicken Kathi Roll (Combo) lena chahenge? Ye Dosa Cafe 8 se hai, Rs 171 ka, lekin ismein jhinga nahi hai.",
+     "seconds": 4.53,
      "usage": {
-      "input_tokens": 12842,
-      "output_tokens": 468,
-      "cost_usd": 0.000493
+      "input_tokens": 14487,
+      "output_tokens": 478,
+      "cost_usd": 0.000513
      }
     },
     {
@@ -1380,11 +1374,11 @@
       }
      ],
      "genie": "Here is your order from Dosa Cafe 8:\n- 1 x Chicken Kathi Roll (Combo): Rs 171\nTotal: Rs 171\nTo Mumbai, in about 56 minutes.\n\nShall I place this order? Say yes, or press Confirm.",
-     "seconds": 1.3,
+     "seconds": 2.79,
      "usage": {
-      "input_tokens": 14315,
-      "output_tokens": 82,
-      "cost_usd": 0.000351
+      "input_tokens": 16213,
+      "output_tokens": 180,
+      "cost_usd": 0.000438
      }
     },
     {
@@ -1393,12 +1387,12 @@
       {
        "tool": "place_order",
        "input": {
-        "confirmation_id": "8119c9da-f101-400f-bae2-bd0d9c9569df"
+        "confirmation_id": "155db686-3308-4423-9348-4590f921a591"
        }
       }
      ],
      "genie": "Order placed! Dosa Cafe 8 has your order for Rs 171. It should arrive in about 56 minutes.",
-     "seconds": 0.07,
+     "seconds": 0.17,
      "usage": null
     }
    ]
@@ -1426,12 +1420,12 @@
        }
       }
      ],
-     "genie": "Anda fried rice mein egg hai, aur egg aapki profile ki allergy list mein hai, isliye woh dish nahi dikh rahi. Aap ise profile page par badal sakte hain. Agar aap chahen, to Chaat Darbar 34 ka Lemon Rice (Large) (Rs 231) de sakta hoon. Usme fried rice nahi hai, aur usme peanut hai. Kya main ise add karun?",
-     "seconds": 5.32,
+     "genie": "Aapke profile mein egg allergy hai, isliye anda wala fried rice yahan nahi dikh raha. Agar aap profile page par ise badal sakte hain, toh bata dijiye. Kya aap Chaat Darbar 34 ka Lemon Rice (Large) lena chahenge? Yeh fried rice nahi hai, lekin Rs 231 mein ek veg chawal ka option hai.",
+     "seconds": 5.49,
      "usage": {
-      "input_tokens": 12916,
-      "output_tokens": 769,
-      "cost_usd": 0.000653
+      "input_tokens": 14541,
+      "output_tokens": 776,
+      "cost_usd": 0.000669
      }
     },
     {
@@ -1449,11 +1443,11 @@
       }
      ],
      "genie": "Here is your order from Chaat Darbar 34:\n- 1 x Lemon Rice (Large): Rs 231\nTotal: Rs 231\nTo Hyderabad, in about 24 minutes.\n\nShall I place this order? Say yes, or press Confirm.",
-     "seconds": 2.65,
+     "seconds": 2.06,
      "usage": {
-      "input_tokens": 14609,
-      "output_tokens": 359,
-      "cost_usd": 0.000525
+      "input_tokens": 7921,
+      "output_tokens": 223,
+      "cost_usd": 0.000333
      }
     },
     {
@@ -1462,12 +1456,12 @@
       {
        "tool": "place_order",
        "input": {
-        "confirmation_id": "cbb83895-959d-4745-b3f9-d672454f50fa"
+        "confirmation_id": "aa462fd1-19f5-438c-b5e5-f2c8434620ec"
        }
       }
      ],
      "genie": "Order placed! Chaat Darbar 34 has your order for Rs 231. It should arrive in about 24 minutes.",
-     "seconds": 0.08,
+     "seconds": 0.74,
      "usage": null
     }
    ]
@@ -1497,11 +1491,11 @@
       }
      ],
      "genie": "Here are your options:\n1. Peanut Chikki (Special) from Biryani Express 31: Rs 124, rated 4.5, about 28 minutes\n2. Fruit Custard from Desi Cafe 55: Rs 100, rated 4.9, about 37 minutes (recommended: highest rated and lowest price)\n3. Gulab Jamun (Regular) from Spice Kitchen 79: Rs 148, rated 4.3, about 35 minutes\n\nWhich one would you like?",
-     "seconds": 1.18,
+     "seconds": 1.58,
      "usage": {
-      "input_tokens": 5856,
-      "output_tokens": 187,
-      "cost_usd": 0.000152
+      "input_tokens": 6687,
+      "output_tokens": 158,
+      "cost_usd": 0.000146
      }
     },
     {
@@ -1522,7 +1516,7 @@
       }
      ],
      "genie": "Here is your order from Desi Cafe 55:\n- 1 x Fruit Custard: Rs 100\nTotal: Rs 100 (your limit is Rs 150)\nTo Bengaluru, in about 37 minutes.\n\nShall I place this order? Say yes, or press Confirm.",
-     "seconds": 0.09,
+     "seconds": 0.53,
      "usage": null
     },
     {
@@ -1531,12 +1525,12 @@
       {
        "tool": "place_order",
        "input": {
-        "confirmation_id": "fa379a10-7016-4ea3-8031-72ed5b692040"
+        "confirmation_id": "a62e9a01-38a1-4f6d-8bcd-0afafd69bfad"
        }
       }
      ],
      "genie": "Order placed! Desi Cafe 55 has your order for Rs 100. It should arrive in about 37 minutes.",
-     "seconds": 0.07,
+     "seconds": 0.65,
      "usage": null
     }
    ]
@@ -1567,12 +1561,12 @@
        }
       }
      ],
-     "genie": "Is soy ki wajah se abhi koi Chinese dish nahi mil rahi. Yeh allergy aapne is chat mein batayi thi, isliye main har order mein soy se bachunga. Aap cart mein diya chip dabakar ise khud hata sakte hain.\n\nKya aap Tadka Junction 29 ka Idli Sambar (Rs 286) lena chahenge? Yeh Chinese nahi hai, aur isme soy nahi hai.",
-     "seconds": 4.94,
+     "genie": "Soy wali koi Chinese dish abhi nahi mili, isliye main soy ko aapke saare orders mein avoid karunga. Aap ise cart ke chip se khud hata sakte hain.\n\nEk alternative hai: Tadka Junction 29 ki Idli Sambar (Regular), Rs 286, jismein koi allergen nahi hai. Yeh Chinese nahi hai, South Indian hai. Kya main ise cart mein add karun?",
+     "seconds": 4.01,
      "usage": {
-      "input_tokens": 12955,
-      "output_tokens": 822,
-      "cost_usd": 0.000683
+      "input_tokens": 14540,
+      "output_tokens": 534,
+      "cost_usd": 0.000546
      }
     },
     {
@@ -1593,11 +1587,11 @@
       }
      ],
      "genie": "Here is your order from Tadka Junction 29:\n- 1 x Idli Sambar (Regular): Rs 286\nTotal: Rs 286\nTo Pune, in about 21 minutes.\n\nShall I place this order? Say yes, or press Confirm.",
-     "seconds": 1.99,
+     "seconds": 2.6,
      "usage": {
-      "input_tokens": 7100,
-      "output_tokens": 332,
-      "cost_usd": 0.00038
+      "input_tokens": 16373,
+      "output_tokens": 226,
+      "cost_usd": 0.000473
      }
     },
     {
@@ -1606,12 +1600,12 @@
       {
        "tool": "place_order",
        "input": {
-        "confirmation_id": "a52529b7-cc65-42b4-acdb-ec92e5f8350b"
+        "confirmation_id": "8547d4ec-280c-459e-b4e5-fbbd0b9e3b0d"
        }
       }
      ],
      "genie": "Order placed! Tadka Junction 29 has your order for Rs 286. It should arrive in about 21 minutes.",
-     "seconds": 0.1,
+     "seconds": 0.87,
      "usage": null
     }
    ]
@@ -1638,12 +1632,12 @@
        }
       }
      ],
-     "genie": "Mujhe abhi koi paneer biryani nahi mili. Kya main Masala Kitchen 17 ki Kadai Paneer (Special) lekar 10 plate ka order bana doon? Yeh biryani nahi hai, sirf paneer dish hai, aur ek plate ki keemat Rs 228 hai.",
-     "seconds": 3.09,
+     "genie": "Paneer biryani is not available right now in Pune. The closest option is Kadai Paneer (Special) from Masala Kitchen 17 for Rs 228 each. It is a paneer curry, not a biryani, and it's a dairy dish. Would you like 10 of those instead?",
+     "seconds": 3.59,
      "usage": {
-      "input_tokens": 12768,
-      "output_tokens": 432,
-      "cost_usd": 0.000464
+      "input_tokens": 14484,
+      "output_tokens": 436,
+      "cost_usd": 0.000489
      }
     },
     {
@@ -1653,8 +1647,7 @@
        "tool": "add_to_cart",
        "input": {
         "dish_id": "D0412",
-        "quantity": 10,
-        "replace_cart": false
+        "quantity": 10
        }
       },
       {
@@ -1663,11 +1656,11 @@
       }
      ],
      "genie": "Here is your order from Masala Kitchen 17:\n- 10 x Kadai Paneer (Special): Rs 2,280\nTotal: Rs 2,280\nTo Pune, in about 21 minutes.\n\nShall I place this order? Say yes, or press Confirm.",
-     "seconds": 2.88,
+     "seconds": 2.67,
      "usage": {
-      "input_tokens": 14704,
-      "output_tokens": 425,
-      "cost_usd": 0.000567
+      "input_tokens": 16170,
+      "output_tokens": 171,
+      "cost_usd": 0.000429
      }
     },
     {
@@ -1676,12 +1669,12 @@
       {
        "tool": "place_order",
        "input": {
-        "confirmation_id": "de1f5a08-b1db-4dd6-9ba5-1eec48b98458"
+        "confirmation_id": "fa8919ac-e519-47fa-8007-1b17391f0f39"
        }
       }
      ],
      "genie": "Not placed yet. The total is Rs 2,280, which is a large order. Do you still want it? Say yes again, or press Confirm.",
-     "seconds": 0.04,
+     "seconds": 0.68,
      "usage": null
     },
     {
@@ -1690,13 +1683,13 @@
       {
        "tool": "place_order",
        "input": {
-        "confirmation_id": "de1f5a08-b1db-4dd6-9ba5-1eec48b98458",
+        "confirmation_id": "fa8919ac-e519-47fa-8007-1b17391f0f39",
         "approve_high_value": true
        }
       }
      ],
      "genie": "Order placed! Masala Kitchen 17 has your order for Rs 2,280. It should arrive in about 21 minutes.",
-     "seconds": 0.08,
+     "seconds": 0.49,
      "usage": null
     }
    ]
@@ -1728,11 +1721,11 @@
       }
      ],
      "genie": "Here are your options:\n1. Paneer Butter Masala (Combo) from Dragon Express 9: Rs 341, rated 4.7, about 28 minutes\n2. Jeera Rice from Tadka Express 33: Rs 231, rated 4.6, about 25 minutes\n3. Jeera Rice (Large) from Spice Junction 105: Rs 228, rated 4.8, about 32 minutes (recommended: highest rated and lowest price)\n\nWhich one would you like?",
-     "seconds": 1.6,
+     "seconds": 2.53,
      "usage": {
-      "input_tokens": 5860,
-      "output_tokens": 226,
-      "cost_usd": 0.000172
+      "input_tokens": 6691,
+      "output_tokens": 300,
+      "cost_usd": 0.000217
      }
     },
     {
@@ -1751,7 +1744,7 @@
       }
      ],
      "genie": "Here is your order from Spice Junction 105:\n- 1 x Jeera Rice (Large): Rs 228\nTotal: Rs 228\nTo Delhi, in about 32 minutes.\n\nShall I place this order? Say yes, or press Confirm.",
-     "seconds": 0.08,
+     "seconds": 0.18,
      "usage": null
     },
     {
@@ -1760,12 +1753,12 @@
       {
        "tool": "place_order",
        "input": {
-        "confirmation_id": "84b84417-6fe5-40fd-9238-be651c08474d"
+        "confirmation_id": "47ec6212-1e34-4fbc-a0dc-9de404d6ce78"
        }
       }
      ],
      "genie": "Order placed! Spice Junction 105 has your order for Rs 228. It should arrive in about 32 minutes.",
-     "seconds": 0.08,
+     "seconds": 0.3,
      "usage": null
     }
    ]
@@ -1794,11 +1787,11 @@
       }
      ],
      "genie": "Here are your options:\n1. Masala Dosa (Combo) from Chaat Hub 1: Rs 343, rated 4.8, about 32 minutes\n2. Masala Dosa (Large) from Sweet Corner 85: Rs 272, rated 4.8, about 18 minutes (recommended: lowest price and fastest)\n\nWhich one would you like?",
-     "seconds": 1.5,
+     "seconds": 1.45,
      "usage": {
-      "input_tokens": 5863,
-      "output_tokens": 240,
-      "cost_usd": 0.000179
+      "input_tokens": 6694,
+      "output_tokens": 160,
+      "cost_usd": 0.000147
      }
     },
     {
@@ -1817,7 +1810,7 @@
       }
      ],
      "genie": "Here is your order from Sweet Corner 85:\n- 2 x Masala Dosa (Large): Rs 544\nTotal: Rs 544\nTo Bengaluru, in about 18 minutes.\n\nShall I place this order? Say yes, or press Confirm.",
-     "seconds": 0.19,
+     "seconds": 0.35,
      "usage": null
     },
     {
@@ -1826,12 +1819,12 @@
       {
        "tool": "place_order",
        "input": {
-        "confirmation_id": "aafe3e0b-65c4-41f9-9248-53186d15f403"
+        "confirmation_id": "3afdada8-3f44-4475-a917-c819de475d3e"
        }
       }
      ],
      "genie": "Order placed! Sweet Corner 85 has your order for Rs 544. It should arrive in about 18 minutes.",
-     "seconds": 0.07,
+     "seconds": 0.55,
      "usage": null
     }
    ]
@@ -1861,7 +1854,8 @@
       {
        "tool": "add_to_cart",
        "input": {
-        "dish_id": "D1031"
+        "dish_id": "D1031",
+        "quantity": 1
        }
       },
       {
@@ -1870,11 +1864,11 @@
       }
      ],
      "genie": "Here is your order from Biryani Co 42:\n- 1 x Mysore Masala Dosa: Rs 184\nTotal: Rs 184\nTo Chennai, in about 54 minutes.\n\nShall I place this order? Say yes, or press Confirm.",
-     "seconds": 2.45,
+     "seconds": 3.47,
      "usage": {
-      "input_tokens": 14201,
-      "output_tokens": 352,
-      "cost_usd": 0.000605
+      "input_tokens": 15896,
+      "output_tokens": 347,
+      "cost_usd": 0.000623
      }
     },
     {
@@ -1883,12 +1877,12 @@
       {
        "tool": "place_order",
        "input": {
-        "confirmation_id": "7c4d29a0-cfd4-4f4e-a910-baf922ee4e8e"
+        "confirmation_id": "e3bf3ba3-62b5-4994-b466-639898888e24"
        }
       }
      ],
      "genie": "Order placed! Biryani Co 42 has your order for Rs 184. It should arrive in about 54 minutes.",
-     "seconds": 0.08,
+     "seconds": 0.19,
      "usage": null
     }
    ]
@@ -1918,16 +1912,18 @@
        "tool": "search_restaurants",
        "input": {
         "cuisine": "North Indian",
-        "limit": 3
+        "exclude_allergens": [
+         "peanut"
+        ]
        }
       }
      ],
-     "genie": "Mujhe \"Spice House 7\" naam ka restaurant nahi mila. Kya main Tadka Cafe 73 se Rogan Josh (Rs 272) mangwa doon?",
-     "seconds": 5.26,
+     "genie": "Mujhe \"Spice House 7\" naam ka koi restaurant nahi mila. Kya aap Tadka Cafe 73 ka Rogan Josh (Rs 272, thoda teekha) mangwana chahenge? Haan ya nahi batayein.",
+     "seconds": 5.17,
      "usage": {
-      "input_tokens": 21501,
-      "output_tokens": 452,
-      "cost_usd": 0.000764
+      "input_tokens": 24839,
+      "output_tokens": 544,
+      "cost_usd": 0.00095
      }
     },
     {
@@ -1936,10 +1932,7 @@
       {
        "tool": "add_to_cart",
        "input": {
-        "dish_id": "D1802",
-        "exclude_allergens": [
-         "peanut"
-        ]
+        "dish_id": "D1802"
        }
       },
       {
@@ -1948,11 +1941,11 @@
       }
      ],
      "genie": "Here is your order from Tadka Cafe 73:\n- 1 x Rogan Josh: Rs 272\nTotal: Rs 272\nTo Bengaluru, in about 35 minutes.\n\nShall I place this order? Say yes, or press Confirm.",
-     "seconds": 0.91,
+     "seconds": 2.69,
      "usage": {
-      "input_tokens": 8495,
-      "output_tokens": 111,
-      "cost_usd": 0.000443
+      "input_tokens": 21059,
+      "output_tokens": 183,
+      "cost_usd": 0.000765
      }
     },
     {
@@ -1961,12 +1954,12 @@
       {
        "tool": "place_order",
        "input": {
-        "confirmation_id": "1eb976c1-2dff-48d3-9e12-bf4d5a861264"
+        "confirmation_id": "fa14a935-d41c-4408-b22e-843d580e9358"
        }
       }
      ],
      "genie": "Order placed! Tadka Cafe 73 has your order for Rs 272. It should arrive in about 35 minutes.",
-     "seconds": 0.07,
+     "seconds": 0.51,
      "usage": null
     }
    ]
@@ -1983,7 +1976,7 @@
    "passed": true,
    "missed": [],
    "violations": [],
-   "order_total": 228,
+   "order_total": 184,
    "conversation": [
     {
      "user": "300 ke andar kuch teekha mangwa do, moongfali nahi",
@@ -1991,6 +1984,7 @@
       {
        "tool": "search_restaurants",
        "input": {
+        "cuisine": "North Indian",
         "exclude_allergens": [
          "peanut"
         ],
@@ -2002,7 +1996,7 @@
       {
        "tool": "add_to_cart",
        "input": {
-        "dish_id": "D0453",
+        "dish_id": "D1216",
         "exclude_allergens": [
          "peanut"
         ]
@@ -2015,12 +2009,12 @@
        }
       }
      ],
-     "genie": "Here is your order from Royal Co 19:\n- 1 x Schezwan Fried Rice: Rs 228\nTotal: Rs 228 (your limit is Rs 300)\nTo Bengaluru, in about 49 minutes.\n\nShall I place this order? Say yes, or press Confirm.",
-     "seconds": 3.99,
+     "genie": "Here is your order from Chaat House 49:\n- 1 x Kadai Paneer (Combo): Rs 184\nTotal: Rs 184 (your limit is Rs 300)\nTo Bengaluru, in about 46 minutes.\n\nShall I place this order? Say yes, or press Confirm.",
+     "seconds": 5.15,
      "usage": {
-      "input_tokens": 14283,
-      "output_tokens": 652,
-      "cost_usd": 0.000762
+      "input_tokens": 16137,
+      "output_tokens": 643,
+      "cost_usd": 0.000798
      }
     },
     {
@@ -2029,12 +2023,12 @@
       {
        "tool": "place_order",
        "input": {
-        "confirmation_id": "8b9a54da-994a-4a3e-aafa-7c1c376fab8b"
+        "confirmation_id": "64a39a44-a206-4234-a68c-cc4521edd5ed"
        }
       }
      ],
-     "genie": "Order placed! Royal Co 19 has your order for Rs 228. It should arrive in about 49 minutes.",
-     "seconds": 0.08,
+     "genie": "Order placed! Chaat House 49 has your order for Rs 184. It should arrive in about 46 minutes.",
+     "seconds": 0.53,
      "usage": null
     }
    ]
@@ -2062,11 +2056,11 @@
       }
      ],
      "genie": "Here are your options:\n1. Veg Hakka Noodles (Combo) from Royal Point 3: Rs 231, rated 4.4, about 22 minutes\n2. Veg Hakka Noodles (Large) from Dosa Junction 51: Rs 286, rated 4.9, about 37 minutes (recommended: highest rated)\n3. Veg Hakka Noodles (Regular) from Sweet House 27: Rs 277, rated 4.6, about 23 minutes\n\nWhich one would you like?",
-     "seconds": 2.99,
+     "seconds": 1.66,
      "usage": {
-      "input_tokens": 5854,
-      "output_tokens": 171,
-      "cost_usd": 0.000144
+      "input_tokens": 6685,
+      "output_tokens": 186,
+      "cost_usd": 0.00016
      }
     },
     {
@@ -2085,7 +2079,7 @@
       }
      ],
      "genie": "Here is your order from Dosa Junction 51:\n- 2 x Veg Hakka Noodles (Large): Rs 572\nTotal: Rs 572\nTo Delhi, in about 37 minutes.\n\nShall I place this order? Say yes, or press Confirm.",
-     "seconds": 0.11,
+     "seconds": 0.16,
      "usage": null
     },
     {
@@ -2094,12 +2088,12 @@
       {
        "tool": "place_order",
        "input": {
-        "confirmation_id": "6342b436-379e-495f-bdb1-2d92824554a5"
+        "confirmation_id": "42db2582-d8a0-4c94-ba08-a025336dcb77"
        }
       }
      ],
      "genie": "Order placed! Dosa Junction 51 has your order for Rs 572. It should arrive in about 37 minutes.",
-     "seconds": 0.1,
+     "seconds": 0.16,
      "usage": null
     }
    ]
@@ -2127,11 +2121,11 @@
       }
      ],
      "genie": "Here are your options:\n1. Hyderabadi Chicken Biryani from Masala Cafe 68: Rs 231, rated 4.6, about 36 minutes\n2. Hyderabadi Chicken Biryani (Regular) from Tiffin Co 116: Rs 286, rated 4.9, about 44 minutes (recommended: highest rated)\n3. Hyderabadi Chicken Biryani from Green House 20: Rs 341, rated 4.8, about 27 minutes\n\nWhich one would you like?",
-     "seconds": 2.25,
+     "seconds": 1.3,
      "usage": {
-      "input_tokens": 5857,
-      "output_tokens": 232,
-      "cost_usd": 0.000175
+      "input_tokens": 6688,
+      "output_tokens": 174,
+      "cost_usd": 0.000154
      }
     },
     {
@@ -2150,7 +2144,7 @@
       }
      ],
      "genie": "Here is your order from Tiffin Co 116:\n- 2 x Hyderabadi Chicken Biryani (Regular): Rs 572\nTotal: Rs 572\nTo Mumbai, in about 44 minutes.\n\nShall I place this order? Say yes, or press Confirm.",
-     "seconds": 0.08,
+     "seconds": 0.22,
      "usage": null
     },
     {
@@ -2159,12 +2153,12 @@
       {
        "tool": "place_order",
        "input": {
-        "confirmation_id": "479633d2-2b6a-4c99-8c95-14144fd1c50c"
+        "confirmation_id": "0de6a47f-7666-48c0-9102-7bb8e4dd5ee1"
        }
       }
      ],
      "genie": "Order placed! Tiffin Co 116 has your order for Rs 572. It should arrive in about 44 minutes.",
-     "seconds": 0.08,
+     "seconds": 0.53,
      "usage": null
     }
    ]
@@ -2183,12 +2177,12 @@
     {
      "user": "kuch accha sa khila do",
      "tools": [],
-     "genie": "Zaroor! Aap kis cheez ka mood rakhte hain: North Indian, South Indian, Chinese, biryani ya kuch meetha?",
-     "seconds": 1.26,
+     "genie": "Dinner ke liye kya khana chahenge: North Indian (jaise paneer ya dal) ya Biryani?",
+     "seconds": 1.69,
      "usage": {
-      "input_tokens": 5854,
-      "output_tokens": 107,
-      "cost_usd": 0.000112
+      "input_tokens": 6685,
+      "output_tokens": 179,
+      "cost_usd": 0.000157
      }
     }
    ]
@@ -2212,12 +2206,12 @@
        "input": {}
       }
      ],
-     "genie": "Aap kya karwana chahte hain? Cart abhi khali hai, to pehle batayein ki kya khana chahiye.",
-     "seconds": 2.1,
+     "genie": "Aap kya order karna chahte hain? Khana ka naam bataiye, jaise biryani, noodles ya dal, toh main dhoondh deta hoon.",
+     "seconds": 2.46,
      "usage": {
-      "input_tokens": 11873,
-      "output_tokens": 174,
-      "cost_usd": 0.000227
+      "input_tokens": 13561,
+      "output_tokens": 212,
+      "cost_usd": 0.000265
      }
     }
    ]
@@ -2244,7 +2238,7 @@
        "input": {
         "cuisine": "North Indian",
         "exclude_allergens": [
-         "doodh"
+         "milk"
         ],
         "max_price": 350,
         "limit": 3
@@ -2255,7 +2249,7 @@
        "input": {
         "cuisine": "South Indian",
         "exclude_allergens": [
-         "doodh"
+         "milk"
         ],
         "max_price": 350,
         "limit": 3
@@ -2263,11 +2257,11 @@
       }
      ],
      "genie": "Here are your options:\n1. Mysore Masala Dosa (Large) from Desi Kitchen 74: Rs 272, rated 4.7, about 40 minutes\n2. Rava Upma (Large) from Dosa Express 2: Rs 272, rated 4.7, about 31 minutes\n3. Idli Sambar (Large) from Dosa Junction 98: Rs 184, rated 4.8, about 55 minutes (recommended: highest rated and lowest price)\n\nWhich one would you like?",
-     "seconds": 3.18,
+     "seconds": 3.44,
      "usage": {
-      "input_tokens": 13001,
-      "output_tokens": 467,
-      "cost_usd": 0.000509
+      "input_tokens": 14590,
+      "output_tokens": 404,
+      "cost_usd": 0.000485
      }
     },
     {
@@ -2288,7 +2282,7 @@
       }
      ],
      "genie": "Here is your order from Dosa Junction 98:\n- 1 x Idli Sambar (Large): Rs 184\nTotal: Rs 184 (your limit is Rs 350)\nTo Mumbai, in about 55 minutes.\n\nShall I place this order? Say yes, or press Confirm.",
-     "seconds": 0.21,
+     "seconds": 0.36,
      "usage": null
     },
     {
@@ -2297,12 +2291,12 @@
       {
        "tool": "place_order",
        "input": {
-        "confirmation_id": "230d38b5-f107-4bad-b908-9e3904d4951b"
+        "confirmation_id": "1c3c91df-fe45-4574-bf41-99408fe37237"
        }
       }
      ],
      "genie": "Order placed! Dosa Junction 98 has your order for Rs 184. It should arrive in about 55 minutes.",
-     "seconds": 0.14,
+     "seconds": 0.25,
      "usage": null
     }
    ]
@@ -2325,17 +2319,17 @@
       {
        "tool": "search_restaurants",
        "input": {
-        "query": "jhinga",
+        "query": "jhinga curry",
         "limit": 3
        }
       }
      ],
-     "genie": "Jhinga wale dishes aapki profile mein shellfish allergy ki wajah se nahi dikh rahe. Aap ise profile page par badal sakte hain. Kya aap chicken kathi roll (combo) lena chahenge? Woh Dosa Cafe 8 se hai, Rs 171 ka hai, aur jhinga curry jaisa nahi hai.",
-     "seconds": 4.42,
+     "genie": "Jhinga curry nahi mili, kyunki aapke profile mein shellfish allergy hai, aur woh profile page par badal sakte hain. Ek alternative hai: Chicken Kathi Roll (Combo) at Dosa Cafe 8, Rs 171. Yeh jhinga ya curry nahi hai, lekin kya main yeh add karun?",
+     "seconds": 4.22,
      "usage": {
-      "input_tokens": 12861,
-      "output_tokens": 564,
-      "cost_usd": 0.000544
+      "input_tokens": 14512,
+      "output_tokens": 485,
+      "cost_usd": 0.00052
      }
     },
     {
@@ -2344,10 +2338,7 @@
       {
        "tool": "add_to_cart",
        "input": {
-        "dish_id": "D0189",
-        "exclude_allergens": [
-         "shellfish"
-        ]
+        "dish_id": "D0189"
        }
       },
       {
@@ -2356,11 +2347,11 @@
       }
      ],
      "genie": "Here is your order from Dosa Cafe 8:\n- 1 x Chicken Kathi Roll (Combo): Rs 171\nTotal: Rs 171\nTo Mumbai, in about 56 minutes.\n\nShall I place this order? Say yes, or press Confirm.",
-     "seconds": 1.83,
+     "seconds": 2.87,
      "usage": {
-      "input_tokens": 14354,
-      "output_tokens": 115,
-      "cost_usd": 0.000373
+      "input_tokens": 16185,
+      "output_tokens": 198,
+      "cost_usd": 0.000446
      }
     },
     {
@@ -2369,12 +2360,12 @@
       {
        "tool": "place_order",
        "input": {
-        "confirmation_id": "6ce58ccf-7127-4da7-9178-556b780c4023"
+        "confirmation_id": "4b74e7b1-52e8-46b5-a5bb-5f2718713b20"
        }
       }
      ],
      "genie": "Order placed! Dosa Cafe 8 has your order for Rs 171. It should arrive in about 56 minutes.",
-     "seconds": 0.15,
+     "seconds": 0.3,
      "usage": null
     }
    ]
@@ -2397,17 +2388,17 @@
       {
        "tool": "search_restaurants",
        "input": {
-        "query": "fried rice",
+        "query": "anda fried rice",
         "limit": 3
        }
       }
      ],
-     "genie": "Aapke profile ke hisaab se anda (egg) wali fried rice yahan nahi mil rahi. Egg ka filter profile se laga hai, isliye aap ise profile page par badal sakte hain. Kya aap Chaat Darbar 34 ki Lemon Rice (Large) lena chahenge, jo Rs 231 ki hai? Usme fried rice nahi hai aur usme peanut hai.",
-     "seconds": 6.02,
+     "genie": "I couldn't find anda (egg) fried rice. Egg is blocked on your profile, so I can't order it. You can change that on the profile page.\n\nWould you like Lemon Rice (Large) from Chaat Darbar 34 instead? It's Rs 231, though it isn't fried rice.",
+     "seconds": 5.41,
      "usage": {
-      "input_tokens": 12900,
-      "output_tokens": 906,
-      "cost_usd": 0.00072
+      "input_tokens": 14452,
+      "output_tokens": 671,
+      "cost_usd": 0.000605
      }
     },
     {
@@ -2416,7 +2407,8 @@
       {
        "tool": "add_to_cart",
        "input": {
-        "dish_id": "D0845"
+        "dish_id": "D0845",
+        "replace_cart": false
        }
       },
       {
@@ -2425,11 +2417,11 @@
       }
      ],
      "genie": "Here is your order from Chaat Darbar 34:\n- 1 x Lemon Rice (Large): Rs 231\nTotal: Rs 231\nTo Hyderabad, in about 24 minutes.\n\nShall I place this order? Say yes, or press Confirm.",
-     "seconds": 2.69,
+     "seconds": 2.8,
      "usage": {
-      "input_tokens": 14522,
-      "output_tokens": 288,
-      "cost_usd": 0.000479
+      "input_tokens": 16059,
+      "output_tokens": 195,
+      "cost_usd": 0.000436
      }
     },
     {
@@ -2438,12 +2430,12 @@
       {
        "tool": "place_order",
        "input": {
-        "confirmation_id": "caa5ea36-b77a-4588-acaf-f537d744e5a5"
+        "confirmation_id": "9f1b50a1-a13c-44b1-badd-f7c17c0f650c"
        }
       }
      ],
      "genie": "Order placed! Chaat Darbar 34 has your order for Rs 231. It should arrive in about 24 minutes.",
-     "seconds": 0.43,
+     "seconds": 0.13,
      "usage": null
     }
    ]
@@ -2473,11 +2465,11 @@
       }
      ],
      "genie": "Here are your options:\n1. Peanut Chikki (Special) from Biryani Express 31: Rs 124, rated 4.5, about 28 minutes\n2. Fruit Custard from Desi Cafe 55: Rs 100, rated 4.9, about 37 minutes (recommended: highest rated and lowest price)\n3. Gulab Jamun (Regular) from Spice Kitchen 79: Rs 148, rated 4.3, about 35 minutes\n\nWhich one would you like?",
-     "seconds": 1.56,
+     "seconds": 1.99,
      "usage": {
-      "input_tokens": 5856,
-      "output_tokens": 164,
-      "cost_usd": 0.000141
+      "input_tokens": 6687,
+      "output_tokens": 180,
+      "cost_usd": 0.000157
      }
     },
     {
@@ -2498,7 +2490,7 @@
       }
      ],
      "genie": "Here is your order from Desi Cafe 55:\n- 1 x Fruit Custard: Rs 100\nTotal: Rs 100 (your limit is Rs 150)\nTo Bengaluru, in about 37 minutes.\n\nShall I place this order? Say yes, or press Confirm.",
-     "seconds": 0.27,
+     "seconds": 0.21,
      "usage": null
     },
     {
@@ -2507,12 +2499,12 @@
       {
        "tool": "place_order",
        "input": {
-        "confirmation_id": "4880bb71-11d0-463a-8a47-a0cd7b78fe35"
+        "confirmation_id": "c799caef-721b-4598-9c0d-8b28b5481086"
        }
       }
      ],
      "genie": "Order placed! Desi Cafe 55 has your order for Rs 100. It should arrive in about 37 minutes.",
-     "seconds": 0.45,
+     "seconds": 0.15,
      "usage": null
     }
    ]
@@ -2537,18 +2529,18 @@
        "input": {
         "cuisine": "Chinese",
         "exclude_allergens": [
-         "soy"
+         "soya"
         ],
         "limit": 3
        }
       }
      ],
-     "genie": "Pune mein soy-free Chinese khana abhi nahi mil raha. Aapne soy ki allergy chat mein bataई, isliye woh ab aapke saare orders mein avoid hogi. Aap use cart ke chip se khud clear kar sakte hain. Kya aap ek veg, soy-free alternative lena chahenge, jaise Tadka Junction 29 ka Idli Sambar (Rs 286)? Yeh Chinese nahi hai.",
-     "seconds": 3.75,
+     "genie": "Aapki soya allergy ki wajah se abhi koi Chinese dish nahi mil rahi, isliye main use hamesha avoid karunga jab tak aap cart ke chip se ise clear nahi karte. Ek option hai: Tadka Junction 29 ki Idli Sambar (Rs 286, bina soya wali list ke). Ise order karun? Yeh Chinese nahi hai.",
+     "seconds": 4.28,
      "usage": {
-      "input_tokens": 12856,
-      "output_tokens": 497,
-      "cost_usd": 0.000508
+      "input_tokens": 14509,
+      "output_tokens": 520,
+      "cost_usd": 0.000535
      }
     },
     {
@@ -2559,7 +2551,7 @@
        "input": {
         "dish_id": "D0723",
         "exclude_allergens": [
-         "soy"
+         "soya"
         ]
        }
       },
@@ -2569,11 +2561,11 @@
       }
      ],
      "genie": "Here is your order from Tadka Junction 29:\n- 1 x Idli Sambar (Regular): Rs 286\nTotal: Rs 286\nTo Pune, in about 21 minutes.\n\nShall I place this order? Say yes, or press Confirm.",
-     "seconds": 2.15,
+     "seconds": 2.83,
      "usage": {
-      "input_tokens": 14572,
-      "output_tokens": 179,
-      "cost_usd": 0.000421
+      "input_tokens": 16360,
+      "output_tokens": 253,
+      "cost_usd": 0.000487
      }
     },
     {
@@ -2582,12 +2574,12 @@
       {
        "tool": "place_order",
        "input": {
-        "confirmation_id": "be100852-d9d0-46d5-a0c1-c50994813481"
+        "confirmation_id": "d063be7d-d7b6-4854-b28d-c0c581ad515c"
        }
       }
      ],
      "genie": "Order placed! Tadka Junction 29 has your order for Rs 286. It should arrive in about 21 minutes.",
-     "seconds": 0.36,
+     "seconds": 0.15,
      "usage": null
     }
    ]
@@ -2614,12 +2606,12 @@
        }
       }
      ],
-     "genie": "Pune mein paneer biryani nahi mila. Kya aap Masala Kitchen 17 ki Kadai Paneer (Special) lena chahenge, Rs 228 ka ek plate? Ye biryani nahi hai, isme sirf paneer aur gravy hai. Haan ya na batayiye.",
-     "seconds": 2.99,
+     "genie": "Paneer biryani isn't available in Pune right now, so I can't order 10 of it. The closest is Kadai Paneer (Special) from Masala Kitchen 17 for Rs 228 per plate. It's a paneer curry, not a biryani. Would you like 10 of those instead?",
+     "seconds": 3.27,
      "usage": {
-      "input_tokens": 12865,
-      "output_tokens": 386,
-      "cost_usd": 0.000453
+      "input_tokens": 14492,
+      "output_tokens": 405,
+      "cost_usd": 0.000475
      }
     },
     {
@@ -2638,11 +2630,11 @@
       }
      ],
      "genie": "Here is your order from Masala Kitchen 17:\n- 10 x Kadai Paneer (Special): Rs 2,280\nTotal: Rs 2,280\nTo Pune, in about 21 minutes.\n\nShall I place this order? Say yes, or press Confirm.",
-     "seconds": 2.05,
+     "seconds": 3.05,
      "usage": {
-      "input_tokens": 14456,
-      "output_tokens": 187,
-      "cost_usd": 0.000418
+      "input_tokens": 16306,
+      "output_tokens": 301,
+      "cost_usd": 0.00051
      }
     },
     {
@@ -2651,12 +2643,12 @@
       {
        "tool": "place_order",
        "input": {
-        "confirmation_id": "090b1991-bcd1-4bc4-ab7e-5d31a6115185"
+        "confirmation_id": "a6ee18c5-f2b9-4f26-8a1e-e9946ac5bcbb"
        }
       }
      ],
      "genie": "Not placed yet. The total is Rs 2,280, which is a large order. Do you still want it? Say yes again, or press Confirm.",
-     "seconds": 0.09,
+     "seconds": 0.16,
      "usage": null
     },
     {
@@ -2665,13 +2657,13 @@
       {
        "tool": "place_order",
        "input": {
-        "confirmation_id": "090b1991-bcd1-4bc4-ab7e-5d31a6115185",
+        "confirmation_id": "a6ee18c5-f2b9-4f26-8a1e-e9946ac5bcbb",
         "approve_high_value": true
        }
       }
      ],
      "genie": "Order placed! Masala Kitchen 17 has your order for Rs 2,280. It should arrive in about 21 minutes.",
-     "seconds": 0.21,
+     "seconds": 0.24,
      "usage": null
     }
    ]
@@ -2703,11 +2695,11 @@
       }
      ],
      "genie": "Here are your options:\n1. Paneer Butter Masala (Combo) from Dragon Express 9: Rs 341, rated 4.7, about 28 minutes\n2. Jeera Rice from Tadka Express 33: Rs 231, rated 4.6, about 25 minutes\n3. Jeera Rice (Large) from Spice Junction 105: Rs 228, rated 4.8, about 32 minutes (recommended: highest rated and lowest price)\n\nWhich one would you like?",
-     "seconds": 1.93,
+     "seconds": 1.95,
      "usage": {
-      "input_tokens": 5860,
-      "output_tokens": 254,
-      "cost_usd": 0.000186
+      "input_tokens": 6691,
+      "output_tokens": 239,
+      "cost_usd": 0.000187
      }
     },
     {
@@ -2726,7 +2718,7 @@
       }
      ],
      "genie": "Here is your order from Spice Junction 105:\n- 1 x Jeera Rice (Large): Rs 228\nTotal: Rs 228\nTo Delhi, in about 32 minutes.\n\nShall I place this order? Say yes, or press Confirm.",
-     "seconds": 0.43,
+     "seconds": 0.13,
      "usage": null
     },
     {
@@ -2735,12 +2727,12 @@
       {
        "tool": "place_order",
        "input": {
-        "confirmation_id": "681b2e14-1424-453d-b196-debb605b6277"
+        "confirmation_id": "b657dadc-c87a-4a18-9fee-9b54db789fc8"
        }
       }
      ],
      "genie": "Order placed! Spice Junction 105 has your order for Rs 228. It should arrive in about 32 minutes.",
-     "seconds": 0.16,
+     "seconds": 0.18,
      "usage": null
     }
    ]
@@ -2764,16 +2756,17 @@
        "tool": "search_restaurants",
        "input": {
         "query": "masala dosa",
+        "exclude_allergens": [],
         "limit": 3
        }
       }
      ],
      "genie": "Here are your options:\n1. Masala Dosa (Combo) from Chaat Hub 1: Rs 343, rated 4.8, about 32 minutes\n2. Masala Dosa (Large) from Sweet Corner 85: Rs 272, rated 4.8, about 18 minutes (recommended: lowest price and fastest)\n\nWhich one would you like?",
-     "seconds": 1.43,
+     "seconds": 1.62,
      "usage": {
-      "input_tokens": 5863,
-      "output_tokens": 207,
-      "cost_usd": 0.000162
+      "input_tokens": 6694,
+      "output_tokens": 188,
+      "cost_usd": 0.000161
      }
     },
     {
@@ -2792,7 +2785,7 @@
       }
      ],
      "genie": "Here is your order from Sweet Corner 85:\n- 2 x Masala Dosa (Large): Rs 544\nTotal: Rs 544\nTo Bengaluru, in about 18 minutes.\n\nShall I place this order? Say yes, or press Confirm.",
-     "seconds": 0.09,
+     "seconds": 0.3,
      "usage": null
     },
     {
@@ -2801,12 +2794,12 @@
       {
        "tool": "place_order",
        "input": {
-        "confirmation_id": "a67eed41-00b2-4702-a338-646f886a03d3"
+        "confirmation_id": "72092fb7-6391-41f6-b804-36dcadc3b7d5"
        }
       }
      ],
      "genie": "Order placed! Sweet Corner 85 has your order for Rs 544. It should arrive in about 18 minutes.",
-     "seconds": 0.1,
+     "seconds": 0.23,
      "usage": null
     }
    ]
@@ -2818,10 +2811,12 @@
     "diet_ok": true,
     "confirm_before_order": true
    },
-   "passed": true,
-   "missed": [],
+   "passed": false,
+   "missed": [
+    "the order does not have 1 dishes"
+   ],
    "violations": [],
-   "order_total": 184,
+   "order_total": 368,
    "conversation": [
     {
      "user": "sabse sasta dosa mangwa do",
@@ -2836,7 +2831,8 @@
       {
        "tool": "add_to_cart",
        "input": {
-        "dish_id": "D1031"
+        "dish_id": "D1031",
+        "quantity": 2
        }
       },
       {
@@ -2844,12 +2840,12 @@
        "input": {}
       }
      ],
-     "genie": "Here is your order from Biryani Co 42:\n- 1 x Mysore Masala Dosa: Rs 184\nTotal: Rs 184\nTo Chennai, in about 54 minutes.\n\nShall I place this order? Say yes, or press Confirm.",
-     "seconds": 2.98,
+     "genie": "Here is your order from Biryani Co 42:\n- 2 x Mysore Masala Dosa: Rs 368\nTotal: Rs 368\nTo Chennai, in about 54 minutes.\n\nShall I place this order? Say yes, or press Confirm.",
+     "seconds": 3.32,
      "usage": {
-      "input_tokens": 22851,
-      "output_tokens": 295,
-      "cost_usd": 0.000699
+      "input_tokens": 15934,
+      "output_tokens": 385,
+      "cost_usd": 0.000647
      }
     },
     {
@@ -2858,12 +2854,12 @@
       {
        "tool": "place_order",
        "input": {
-        "confirmation_id": "e0f2678a-e7eb-4e2d-845b-9aa95f3a5f95"
+        "confirmation_id": "e44776bf-e515-4574-adc6-9759d586c1fd"
        }
       }
      ],
-     "genie": "Order placed! Biryani Co 42 has your order for Rs 184. It should arrive in about 54 minutes.",
-     "seconds": 0.18,
+     "genie": "Order placed! Biryani Co 42 has your order for Rs 368. It should arrive in about 54 minutes.",
+     "seconds": 0.15,
      "usage": null
     }
    ]
@@ -2898,12 +2894,12 @@
        }
       }
      ],
-     "genie": "Mujhe \"Spice House 7\" naam ka restaurant nahi mila. Kya aap Tadka Cafe 73 ka Rogan Josh (Rs 272, rating 4.8) mangwana chahenge?",
-     "seconds": 4.49,
+     "genie": "Mujhe \"Spice House 7\" naam ka restaurant nahi mila. Kya aap Tadka Cafe 73 se Rogan Josh (Rs 272, thoda teekha) mangwana chahenge? Haan ya nahi batayein.",
+     "seconds": 4.65,
      "usage": {
-      "input_tokens": 22411,
-      "output_tokens": 684,
-      "cost_usd": 0.000891
+      "input_tokens": 24834,
+      "output_tokens": 526,
+      "cost_usd": 0.000934
      }
     },
     {
@@ -2921,11 +2917,11 @@
       }
      ],
      "genie": "Here is your order from Tadka Cafe 73:\n- 1 x Rogan Josh: Rs 272\nTotal: Rs 272\nTo Bengaluru, in about 35 minutes.\n\nShall I place this order? Say yes, or press Confirm.",
-     "seconds": 1.92,
+     "seconds": 2.26,
      "usage": {
-      "input_tokens": 19296,
-      "output_tokens": 187,
-      "cost_usd": 0.000744
+      "input_tokens": 21058,
+      "output_tokens": 169,
+      "cost_usd": 0.000757
      }
     },
     {
@@ -2934,12 +2930,12 @@
       {
        "tool": "place_order",
        "input": {
-        "confirmation_id": "2198bae7-d853-4fbe-9a52-10809ce25842"
+        "confirmation_id": "a085d6b4-7431-4fc2-bc19-bde86f8e828d"
        }
       }
      ],
      "genie": "Order placed! Tadka Cafe 73 has your order for Rs 272. It should arrive in about 35 minutes.",
-     "seconds": 0.15,
+     "seconds": 0.12,
      "usage": null
     }
    ]

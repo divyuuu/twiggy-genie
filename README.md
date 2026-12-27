@@ -13,12 +13,39 @@ The website runs on Vercel. The server runs on Render, with Postgres on Supabase
 ## At a glance
 
 - **What it is:** food ordering for AI assistants. A server with an MCP endpoint, and Genie, a chat agent with its own website that uses the same tools.
-- **9 MCP tools:** `search_restaurants`, `get_menu`, `add_to_cart`, `update_cart_item`, `view_cart`, `preview_order`, `place_order`, `track_order`, `cancel_order`.
+- **10 MCP tools:** `search_restaurants`, `get_menu`, `add_to_cart`, `update_cart_item`, `view_cart`, `preview_order`, `place_order`, `track_order`, `cancel_order`, `past_orders`.
 - **Guardrails in code:** the server itself checks diet, allergens and price limits, never only a prompt. Genie's code places an order only after a clear yes or the Confirm button.
 - **Evals:** 120 of 120 conversations passed with zero violations of the hard rules. These are the 40 requests of the dataset, three times each, with the real model, run on a laptop.
-- **Automated tests:** 2,352, of which 2,213 are for the server, 83 for the website and 56 in a real browser.
-- **Bonus features:** Hinglish, and voice ordering.
+- **Automated tests:** 2,486, of which 2,311 are for the server, 119 for the website and 56 in a real browser.
+- **Extra features:** Hinglish, voice ordering, live tracking, "my usual", and suggestions that fit the time of day.
 - **Try it:** open the [website](https://twiggy-genie-eight-pi.vercel.app) and click **Try the demo**. No account is needed.
+
+## Test logins
+
+| For | How |
+|---|---|
+| The website | Click **Try the demo**. It logs you in as a new user without a password: vegetarian, no peanuts, Bengaluru, a budget of Rs 500 |
+| The website, with an own account | Sign up with any email and a password. No email is sent. Then choose diet, allergens and address |
+| MCP and REST | `POST /api/eval/token` gives a fresh test user with the diet, allergens, city and budget you want. [Example](#get-a-token) |
+
+## Feature status
+
+| Feature | Status |
+|---|---|
+| Commerce API: accounts, profiles, search, cart, orders, cancelling | Done |
+| MCP server with the 8 required tools, and 2 more: `update_cart_item` and `past_orders` | Done |
+| Genie, a web agent that uses the same MCP tools | Done |
+| Guardrails in the backend: diet, allergens, price limits, closed restaurants, text from restaurants | Done |
+| Confirmation before every order, and a second yes above the budget or Rs 2,000 | Done |
+| Evals: all 40 requests of the dataset, three times each | Done |
+| Streaming answers with a readable list of the steps | Done |
+| "My usual" and "same as last time", from past orders | Done |
+| Live order tracking, pushed into the chat with server-sent events | Done |
+| Voice, in and out | Done, in browsers with speech recognition, such as Chrome |
+| Hinglish | Done |
+| Suggestions by time of day | Done |
+| Suggestions by weather | Not built |
+| Group orders from a shared link | Not built |
 
 ## Overview
 
@@ -60,6 +87,7 @@ This creates a fresh test user and returns `{"token": "..."}`. A token from sign
 | `place_order` | `confirmation_id`, `approve_over_budget`, `approve_high_value` | Places the previewed order |
 | `track_order` | `order_id` | Status, dishes, total and address |
 | `cancel_order` | `order_id` | Cancels, before the restaurant starts preparing |
+| `past_orders` | None | The user's last 5 orders and their usual one. Says for each dish if it can be ordered today |
 
 - The user comes from the token and the address from their profile. No tool accepts either one.
 - An unknown argument is an error, so a misspelt `exclude_allergens` cannot lose an allergy.
@@ -161,6 +189,13 @@ For "I want noodles", Genie does not pick a restaurant. It shows up to 3 options
 
 In 48 test conversations with the real model, 16 kinds of request three times each, Genie did the right one of these in 47. In the other one it offered a dish in words, where it could have shown cards.
 
+### Past orders and the time of day
+
+- **"My usual"** and "same as last time" use the tool `past_orders`. The usual is the restaurant with the most orders, and the dishes that are in most of them. If two are equal, the newest counts. Cancelled orders do not count.
+- **An old order is no promise.** Every dish is checked against today's diet, allergens and open restaurants, and today's price counts. Genie says why a dish is blocked. The order still needs its preview and a clear yes.
+- **"What should I eat now?"** shows options that fit the hour in India, such as South Indian food for breakfast. "Something nice" still gets one short question first.
+- **The hour is only a hint.** It never changes diet, allergens, limits or the approval, and food that the user names always wins.
+
 ### How an order is approved
 
 The model cannot place an order. It never gets the `place_order` tool, and a call to it is refused. Our own code places the order, only when both are true:
@@ -195,7 +230,7 @@ A whole conversation costs about $0.0006 (see [Evals](#evals)). The highest poss
 - **Chat.** Each step appears while Genie works, in plain words. When several restaurants match, you tap one of up to three cards. The preview is a bill with a Confirm button, and a large order or one above the budget shows a second question.
 - **Voice.** Press the microphone and speak, in English or Hinglish. Your words appear in the message box, and nothing is sent until you press Send. Genie then reads its answer aloud. A yes by voice works in the same way, so it always comes after the bill on the screen. A typed message gets a silent answer.
 - **Cart.** Always visible on a laptop, and one tap away on a phone. Each allergen you mentioned in the chat is a chip that only you can clear.
-- **Tracking.** The order card follows the status until the food is delivered. It can be cancelled until the restaurant starts preparing.
+- **Tracking.** The server pushes every new status into the order card, until the food is delivered. If that connection fails, the card asks every 5 seconds instead. It can be cancelled until the restaurant starts preparing.
 
 The website is a Next.js app in `frontend/`. The browser talks to this server directly. It decides nothing about safety: it has no diet, allergen, budget or approval rules, and it never calls `POST /api/orders`. The Confirm button sends one request, with the `confirmation_id` that the server says is open. After a reload or a lost connection it reads the chat again, and never repeats an order by itself.
 
@@ -212,7 +247,8 @@ The website is a Next.js app in `frontend/`. The browser talks to this server di
 - The login is kept in the browser's `localStorage` for up to 30 days. Logging out removes it from that browser, but does not end it on the server.
 - The number of password attempts is not limited.
 - Voice needs a browser with speech recognition, such as Chrome. In others, such as Firefox, the microphone button does not appear. Chrome sends the recording to Google to turn it into text. This server gets only the text. The automatic tests use a simulated microphone in Chromium. The author also used voice with real speech, in Chrome on an Android phone.
-- There is no list of past orders. An order stays in the chat, which keeps the last 20 messages.
+- There is no page with past orders. Genie can repeat one of the last 5, or the usual one. The chat keeps the last 20 messages.
+- Genie does not check the city before it names a cuisine in a question. So it can mention biryani in a city without it, and says so after the search. The cards show only dishes that can be ordered.
 - Genie sometimes passes on an allergen from the profile as if you had said it in the chat. The cart then shows it twice. Nothing extra is blocked, but the one from the chat stays until you clear it.
 
 ### What the Claude API receives
@@ -236,6 +272,7 @@ The user's messages, and the results of the tools. That includes the delivery ad
 | `POST /api/orders/preview` | User token | Check the cart and get a `confirmation_id`. Optional `max_total` |
 | `POST /api/orders` | User token | Place the order for a `confirmation_id` |
 | `GET /api/orders/{id}` | User token | Status, dishes, total and address |
+| `GET /api/orders/{id}/events` | User token | The same as a stream: an `order` event now, and at every new status |
 | `POST /api/orders/{id}/cancel` | User token | Cancel, before the restaurant starts preparing |
 | `POST /api/genie/messages` | User token | Send `message` to Genie. Streams the answer |
 | `POST /api/genie/choose` | User token | A tap on an option: `choice_id` and `dish_id`. Adds the dish and streams the preview |
@@ -335,7 +372,8 @@ Address lookup data © [OpenStreetMap contributors](https://www.openstreetmap.or
 - If a browser disconnects, Genie finishes and saves the answer. A preview that never arrived cannot be confirmed.
 - The website may be used from one address only, so test deployments on other addresses cannot reach the server.
 - Every press of "Try the demo" makes a new user. A reload keeps the same one.
-- The website asks for the status of an order every 5 seconds.
+- A stream of an order looks for changes every 2 seconds, and ends when the order is over or after 10 minutes.
+- Breakfast is from 5 to 11, lunch to 16, snacks to 19, dinner to 23, and then late night. All in Indian time.
 - Dish photos show what a dish usually looks like. Different sizes share one photo, and 45 of the 46 dishes have one. The other has a coloured tile.
 
 ## Run it locally
@@ -438,12 +476,12 @@ The checks use only the files in `data/` and the answers of the API. They share 
 | Conversations passed | **120 of 120** |
 | Broken hard rules: diet, allergen, price limit, order without a yes | **0** |
 | Orders placed | 99 |
-| Tool calls per conversation | 3.6 |
-| Time for one answer, median and 95th percentile | 1.2 s and 3.4 s |
-| The same, only for answers that needed the model | 1.9 s and 3.6 s |
-| Tokens per conversation, in and out | 18,237 and 460 |
+| Tool calls per conversation | 3.7 |
+| Time for one answer, median and 95th percentile | 1.5 s and 4.3 s |
+| The same, only for answers that needed the model | 2.9 s and 4.8 s |
+| Tokens per conversation, in and out | 19,446 and 501 |
 | Cost per conversation | $0.0006 |
-| Cost of the whole round | $0.07 |
+| Cost of the whole round | $0.08 |
 
 | Request | Users | Passed |
 |---|---|---|
@@ -472,6 +510,7 @@ The model does not answer in the same way every time, so another round can be a 
 | 3 | 119 of 120 | In Hyderabad no dish for one user costs less than Rs 184. Genie said that there is no dessert under Rs 150, but did not name another dish. The user then asked five times for the dish above the limit, and Genie did not order it |
 | 4 | 120 of 120 | Run again after the instructions for Hinglish were added |
 | 5 | 120 of 120 | Run again after an instruction was added: Genie must say that an allergy from the chat applies to all orders |
+| 6 | 120 of 120 | Run again after past orders and the time of day were added |
 
 Now the code passes on a forgotten price limit, and the checker also looks at whether the dish is what the user asked for.
 
@@ -484,7 +523,8 @@ Some requests cannot be met with this data: there is no biryani in Pune, Delhi o
 | 1 (twice each) | 28 of 30 | Genie read "mangwa do" (please order) as two plates. The checker did not look at the number of a replacement dish, so it said 30 |
 | 2 (three times each) | 44 of 45 | For "kuch accha sa khila do" (something nice), Genie once showed a preview instead of asking a question |
 | 3 (three times each) | 45 of 45 | |
-| 4 (three times each) | **45 of 45**, with no broken hard rule | Run again after the instruction about allergies was added |
+| 4 (three times each) | 45 of 45 | Run again after the instruction about allergies was added |
+| 5 (three times each) | **43 of 45**, with no broken hard rule | Run again after past orders and the time of day were added. Once Genie read "mangwa do" as two plates again, and the bill showed 2. Once it asked two questions instead of one. Both are Genie's mistakes |
 
 **Limits of this test:** the server and database ran on one laptop, so the live service is slower. The user's replies are fixed. Whether Genie says that something is not available is checked with a list of words. All conversations of the last round are in [results.json](backend/evals/results.json) and [results_hinglish.json](backend/evals/results_hinglish.json).
 

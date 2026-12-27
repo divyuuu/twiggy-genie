@@ -51,6 +51,7 @@ def test_the_model_is_never_offered_place_order(api, model, user):
         "preview_order",
         "track_order",
         "cancel_order",
+        "past_orders",
     }
 
 

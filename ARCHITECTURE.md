@@ -12,7 +12,7 @@ flowchart LR
   subgraph Server["One FastAPI app on Render"]
     API["app/api<br>REST"]
     Genie["app/agent<br>Genie"]
-    MCP["app/mcp<br>/mcp with 9 tools"]
+    MCP["app/mcp<br>/mcp with 10 tools"]
     Services["app/services<br>search, cart, orders"]
     Rules["app/guardrails<br>hard rules, limits"]
   end
@@ -125,6 +125,8 @@ The server cannot know that a user said "under 300" if the assistant does not pa
 
 The model is not needed for a yes, a tap or a button. Those still work when the Claude API is down or the daily spend is used up.
 
+**Every message to the model carries a short note** with the part of the day in India and the cuisines that fit. The instructions themselves never change, so the API can cache them.
+
 **Voice** is only another way to fill the message box. The browser turns speech into text, and the user presses Send. The server cannot tell the difference, so all rules stay the same.
 
 ## Choices and their price
@@ -136,5 +138,7 @@ The model is not needed for a yes, a tap or a button. Those still work when the 
 | Our own tokens instead of Supabase Auth | The same token works for REST and MCP | A token cannot be ended before it expires |
 | Status worked out from the clock | No background jobs | It is a simulation, not a real kitchen |
 | Yes is a fixed list of words | Easy to test, and the model has no say in it | Genie sometimes asks once more than needed |
+| A tracking stream asks the database every 2 seconds, in a new short session | A cancel from another tab arrives too, and no connection is kept while waiting | More queries, and a change arrives up to 2 seconds late |
+| "My usual" is worked out from the orders | No new table, nothing to keep in step | It reads all orders of the user each time |
 | Speech is not sent by itself | The user sees what was heard before it counts | One more tap |
 | Straight-line distance for the delivery time | No map service | Real roads take longer |

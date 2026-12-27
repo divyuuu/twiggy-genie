@@ -106,3 +106,13 @@ Claude Code (Claude Opus 5.6) was used to:
 Claude Code tested voice only with a simulated microphone. The author used it with real speech on an Android phone.
 
 In that conversation the author asked if one sentence was right, and it was not. Genie had saved a gluten allergy for all orders, as it should, but said that it was only "for this chat". One new instruction corrects this. Afterwards all evals ran again, and none of the 165 conversations had such a sentence.
+
+## Live tracking, past orders and the time of day
+
+The author chose these three features from the brief, left the weather out, and ran three sessions of Claude Code (Claude Opus 5.6) at the same time. Each had its own copy of the code. A fourth session wrote their tasks, reviewed and merged the code, and ran all tests again. Claude Code was used to:
+
+- **Push the order status to the browser.** 14 new server tests and 20 for the website. One opens more streams than there are database connections, and checks that a normal request still works.
+- **Add the tool `past_orders`.** 24 new server tests, for example that another user's orders never appear. The author allowed one change to older tests: `past_orders` was added where they list the tools.
+- **Make suggestions fit the time of day.** 55 new server tests, one for every hour at which a part of the day begins or ends. The review found that Genie could suggest biryani in Bengaluru, where nobody sells it. Another order of the cuisines makes that less likely.
+
+With all three together, 30 conversations with the real model went as they should. "My usual" always ended in a bill, never in an order, and a usual dish with soy was refused after the user mentioned a soy allergy.
