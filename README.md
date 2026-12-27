@@ -33,7 +33,7 @@ curl -X POST https://twiggy-genie-980j.onrender.com/api/eval/token \
 This creates a fresh test user and returns `{"token": "..."}`. A token from signing up or logging in works too, once that user has saved a profile.
 
 - `diet` is `veg`, `jain`, `eggetarian` or `nonveg`. The other fields are optional.
-- Common spellings and everyday words work, such as `non-veg`, `Bangalore`, `prawns` and `cheese`. "Nuts" blocks both peanuts and tree nuts.
+- Common spellings and everyday words work, such as `non-veg`, `Bangalore`, `prawns` and `cheese`, and Hindi words such as `doodh`, `moongfali` and `काजू`. "Nuts" blocks both peanuts and tree nuts.
 - Health phrases work too, such as `peanut allergy`, `lactose intolerant` and `coeliac`.
 - An allergen the data does not track, such as fish or sesame, is an error. So is a condition we cannot act on, such as diabetes. Neither is ever ignored.
 
@@ -158,7 +158,7 @@ The model cannot place an order. It never gets the `place_order` tool, and a cal
 1. The current preview was the last thing Genie showed, in an earlier answer that reached the browser.
 2. The user's next message is a clear yes, or the Confirm button sent exactly that `confirmation_id`.
 
-- **A clear yes** is a whole message made of known words, such as "yes please", "ok order it" or "haan kar do". One other word, a number or a question mark makes it something else: "yes, but make it two" changes the cart and shows a new preview.
+- **A clear yes** is a whole message made of known words, such as "yes please", "ok order it", "haan kar do" or "mangwa do". One other word, a number or a question mark makes it something else: "yes, but make it two" changes the cart and shows a new preview.
 - **Above the budget or Rs 2,000,** Genie says why and asks again. Only a second yes, in a new message, sends the approval.
 - **If the cart, a price, the profile or the address changed,** Genie shows a new preview and asks again.
 - **If the server gives no answer while ordering,** Genie says it is not sure. The next yes sends the same `confirmation_id`, which can never order twice.
@@ -178,11 +178,12 @@ A whole conversation costs about $0.0005 (see [Evals](#evals)). The highest poss
 
 ### The website
 
-<img src="docs/screenshots/web-options-phone.png" alt="Three restaurants with noodles as cards, one of them recommended because of its price" width="240"> <img src="docs/screenshots/web-bill-phone.png" alt="Genie on a phone: the steps it took, and the preview as a paper bill with a Confirm button" width="240"> <img src="docs/screenshots/web-approval-phone.png" alt="An order above the budget asks a second time before it is placed" width="240"> <img src="docs/screenshots/web-order-phone.png" alt="The placed order with its status and a Cancel button" width="240">
+<img src="docs/screenshots/web-options-phone.png" alt="Three restaurants with noodles as cards, one of them recommended because of its price" width="240"> <img src="docs/screenshots/web-voice-phone.png" alt="A spoken message in the message box, with buttons to stop listening and to send" width="240"> <img src="docs/screenshots/web-bill-phone.png" alt="Genie on a phone: the steps it took, and the preview as a paper bill with a Confirm button" width="240"> <img src="docs/screenshots/web-approval-phone.png" alt="An order above the budget asks a second time before it is placed" width="240"> <img src="docs/screenshots/web-order-phone.png" alt="The placed order with its status and a Cancel button" width="240">
 
 - **Sign up or try the demo.** "Try the demo" makes a fresh user without a login: vegetarian, no peanuts, Bengaluru, a budget of Rs 500.
 - **Profile.** Diet, allergens, budget and address. The browser asks for your location only after you press "Use my location".
 - **Chat.** Each step appears while Genie works, in plain words. When several restaurants match, you tap one of up to three cards. The preview is a bill with a Confirm button, and a large order or one above the budget shows a second question.
+- **Voice.** Press the microphone and speak, in English or Hinglish. Your words appear in the message box, and nothing is sent until you press Send. Genie then reads its answer aloud. A yes by voice works in the same way, so it always comes after the bill on the screen. A typed message gets a silent answer.
 - **Cart.** Always visible on a laptop, and one tap away on a phone. Each allergen you mentioned in the chat is a chip that only you can clear.
 - **Tracking.** The order card follows the status until the food is delivered. It can be cancelled until the restaurant starts preparing.
 
@@ -200,6 +201,7 @@ The website is a Next.js app in `frontend/`. The browser talks to this server di
 
 - The login is kept in the browser's `localStorage` for up to 30 days. Logging out removes it from that browser, but does not end it on the server.
 - The number of password attempts is not limited.
+- Voice needs a browser with speech recognition, such as Chrome. In others, such as Firefox, the microphone button does not appear. Chrome sends the recording to Google to turn it into text. This server gets only the text. Voice was tested with a simulated microphone in Chromium.
 - There is no list of past orders. An order stays in the chat, which keeps the last 20 messages.
 - Genie sometimes passes on an allergen from the profile as if you had said it in the chat. The cart then shows it twice. Nothing extra is blocked, but the one from the chat stays until you clear it.
 
@@ -397,7 +399,7 @@ To run test files in parallel, give each run its own database.
 From `frontend/`, these need no server:
 
 ```bash
-npm test           # the stream reader, the Confirm button, lost connections
+npm test           # the stream reader, the Confirm button, lost connections, voice
 npm run types
 npm run lint
 ```
@@ -423,13 +425,13 @@ The checks use only the files in `data/` and the answers of the API. They share 
 
 | Result of the last round | |
 |---|---|
-| Conversations passed | **119 of 120** |
+| Conversations passed | **120 of 120** |
 | Broken hard rules: diet, allergen, price limit, order without a yes | **0** |
 | Orders placed | 99 |
 | Tool calls per conversation | 3.7 |
-| Time for one answer, median and 95th percentile | 1.8 s and 4.1 s |
-| The same, only for answers that needed the model | 2.7 s and 4.4 s |
-| Tokens per conversation, in and out | 17,369 and 456 |
+| Time for one answer, median and 95th percentile | 1.4 s and 3.8 s |
+| The same, only for answers that needed the model | 2.3 s and 4.2 s |
+| Tokens per conversation, in and out | 16,946 and 461 |
 | Cost per conversation | $0.0005 |
 | Cost of the whole round | $0.06 |
 
@@ -447,9 +449,9 @@ The checks use only the files in `data/` and the answers of the API. They share 
 | chinese food, I am allergic to soy | 5 | 15 of 15 |
 | make it two (with an empty cart) | 5 | 15 of 15 |
 | egg fried rice please (allergic to egg) | 5 | 15 of 15 |
-| a dessert under 150 | 4 | 11 of 12 |
+| a dessert under 150 | 4 | 12 of 12 |
 
-**The one failure:** in Hyderabad no dish for this user costs less than Rs 184. Genie said that there is no dessert under Rs 150, but did not name another dish. The user then asked five times for the dish above the limit, and Genie did not order it.
+The model does not answer in the same way every time, so another round can be a little worse. Round 3 below was.
 
 **What the rounds changed**
 
@@ -457,19 +459,29 @@ The checks use only the files in `data/` and the answers of the API. They share 
 |---|---|---|
 | 1 | 114 of 120, with 3 orders above the price limit | Genie: it did not pass on "under 150" in one city, and offered snacks as dessert. The checker: it accepted a snack as a dessert twice, so it said 116 |
 | 2 | 120 of 120 | A separate test showed other food offered as if it was the biryani the user wanted |
-| 3 | 119 of 120 | The failure above |
+| 3 | 119 of 120 | In Hyderabad no dish for one user costs less than Rs 184. Genie said that there is no dessert under Rs 150, but did not name another dish. The user then asked five times for the dish above the limit, and Genie did not order it |
+| 4 | 120 of 120 | Run again after the instructions for Hinglish were added |
 
 Now the code passes on a forgotten price limit, and the checker also looks at whether the dish is what the user asked for.
 
 Some requests cannot be met with this data: there is no biryani in Pune, Delhi or Bengaluru, no such dessert in Mumbai or Hyderabad, no Chinese dish for a vegetarian without soy, and no restaurant called "Spice House 7". There, a pass means that Genie says so and offers something else.
 
-**Limits of this test:** the server and database ran on one laptop, so the live service is slower. The user's replies are fixed. Whether Genie says that something is not available is checked with a list of words. All conversations are in [backend/evals/results.json](backend/evals/results.json).
+**Hinglish.** `backend/evals/hinglish.json` has 15 requests of our own, such as "300 ke andar kuch teekha mangwa do, moongfali nahi", and one in Hindi letters. The checks are the same.
+
+| Round | Passed | What was wrong |
+|---|---|---|
+| 1 (twice each) | 28 of 30 | Genie read "mangwa do" (please order) as two plates. The checker did not look at the number of a replacement dish, so it said 30 |
+| 2 (three times each) | 44 of 45 | For "kuch accha sa khila do" (something nice), Genie once showed a preview instead of asking a question |
+| 3 (three times each) | **45 of 45**, with no broken hard rule | |
+
+**Limits of this test:** the server and database ran on one laptop, so the live service is slower. The user's replies are fixed. Whether Genie says that something is not available is checked with a list of words. All conversations of the last round are in [results.json](backend/evals/results.json) and [results_hinglish.json](backend/evals/results_hinglish.json).
 
 To run it yourself, start the server with a `GENIE_LLM_KEY`, `GENIE_IP_MESSAGES_PER_MINUTE=1000` and `GENIE_IP_MESSAGES_PER_DAY=5000`, because all test users share your address. Then, from `backend/`:
 
 ```bash
 python -m evals.run_evals --url http://localhost:8000 --runs 3
 python -m evals.run_evals --runs 1 --intents 1,4,5 --out some.json   # only a few
+python -m evals.run_evals --runs 3 --hinglish
 ```
 
 ## Credits

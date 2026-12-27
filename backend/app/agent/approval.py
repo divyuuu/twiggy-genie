@@ -12,7 +12,8 @@ YES = {
     "proceed", "go ahead", "do it", "place it", "place order", "place the order", "place my order",
     "place this order", "order it", "i confirm", "i approve", "i am sure", "i'm sure",
     "haan", "han", "haanji", "bilkul", "theek hai", "thik hai", "kar do", "kardo", "kar dijiye",
-    "karo", "हाँ", "हां", "कर दो", "करो", "ठीक है", "बिल्कुल", "👍", "✅",
+    "karo", "mangwa do", "mangwa dijiye", "bhej do", "bhej dijiye",
+    "मंगवा दो", "भेज दो", "हाँ", "हां", "कर दो", "करो", "ठीक है", "बिल्कुल", "👍", "✅",
 }  # fmt: skip
 # Allowed next to a yes. On their own they mean nothing.
 FILLER = {
@@ -60,14 +61,14 @@ REPLACE_QUESTION = re.compile(
 
 NUMBER = re.compile(r"(?<!\d)(\d[\d,]{0,11}(?:\.\d{1,3})?)( ?k\b)?(?!\d)")
 
-RUPEES = r"(?:rs\.?|inr|₹|rupees?|/-)?"
+RUPEES = r"(?:rs\.?|inr|₹|rupees?|rupay[ae]?|रुपये|रुपए|/-)?"
 LIMIT_BEFORE = re.compile(
     r"\b(?:under|below|within|less than|up ?to|at most|max|maximum|(?:no|not) more than) ?"
     + RUPEES
     + r" ?$"
 )
 LIMIT_AFTER = re.compile(
-    " ?" + RUPEES + r" ?(?:(?:ke andar|se kam|tak|max|or less)\b|से कम|के अंदर|तक)"
+    " ?" + RUPEES + r" ?(?:(?:ke andar|se kam|(?:ke|se) neeche|tak|max|or less)\b|से कम|के अंदर|तक)"
 )
 # "Under 150 each" and "within 120 minutes" are not limits for an order.
 NOT_FOR_THE_ORDER = re.compile(

@@ -13,6 +13,7 @@ import { Logo } from "@/components/logo";
 import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
 import { useGenie } from "@/hooks/use-genie";
 import { useProfile } from "@/hooks/use-profile";
+import { useVoice } from "@/hooks/use-voice";
 import { dietName, rupees } from "@/lib/format";
 
 const IDEAS = [
@@ -28,7 +29,13 @@ export function GenieScreen() {
   const { chat, ready, notice, needsProfile } = genie;
   // Without a profile the chat fails in the same way, and that sends the user to /welcome.
   const [profile] = useProfile(() => {});
+  const voice = useVoice(genie.setDraft);
   const bottom = useRef<HTMLDivElement>(null);
+
+  function sendMessage(text: string) {
+    const wasSpoken = voice.sending();
+    void genie.sendMessage(text, wasSpoken ? voice.read : undefined);
+  }
 
   useEffect(() => {
     if (needsProfile) router.replace("/welcome");
@@ -69,7 +76,7 @@ export function GenieScreen() {
         <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain">
           <div className="mx-auto max-w-2xl px-4 pt-6 pb-8 sm:px-6">
             {ready && chat.turns.length === 0 && (
-              <Welcome onPick={(idea) => void genie.sendMessage(idea)} />
+              <Welcome onPick={sendMessage} />
             )}
             <ol className="space-y-10">
               {chat.turns.map((turn) => (
@@ -77,9 +84,15 @@ export function GenieScreen() {
                   key={turn.id}
                   chat={chat}
                   turn={turn}
-                  onConfirm={(question) => void genie.confirm(question)}
-                  onChoose={(choice, dishId) => void genie.choose(choice, dishId)}
-                  onSend={(text) => void genie.sendMessage(text)}
+                  onConfirm={(question) => {
+                    voice.stop();
+                    void genie.confirm(question);
+                  }}
+                  onChoose={(choice, dishId) => {
+                    voice.stop();
+                    void genie.choose(choice, dishId);
+                  }}
+                  onSend={sendMessage}
                 />
               ))}
             </ol>
@@ -110,10 +123,11 @@ export function GenieScreen() {
               <SheetContent title="Your cart">{panel}</SheetContent>
             </Sheet>
           )}
+          {voice.problem && <NoticeBar notice={{ text: voice.problem }} onReload={genie.reload} />}
           <Composer
             draft={genie.draft}
-            onDraft={genie.setDraft}
-            onSend={(text) => void genie.sendMessage(text)}
+            voice={voice}
+            onSend={sendMessage}
             isLocked={!ready || chat.answering || notice?.retryAt !== undefined}
           />
         </div>

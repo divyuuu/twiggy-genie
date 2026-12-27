@@ -56,7 +56,10 @@ export function useGenie() {
     void load();
   }, [load]);
 
-  /** Send one request and show the answer as it comes. Nothing is ever sent twice from here. */
+  /**
+   * Send one request and show the answer as it comes. Nothing is ever sent twice from here.
+   * Returns the text of a complete answer.
+   */
   async function answer(path: string, body: unknown, text: string, typed: boolean) {
     setNotice(null);
     update({ type: "sent", text });
@@ -68,6 +71,7 @@ export function useGenie() {
         if (complete) break; // What happens to the connection after this does not matter.
       }
       if (!complete) throw new Error("The answer ended too early.");
+      return current.current.turns.at(-1)?.text;
     } catch (error) {
       await recover(error, text, typed);
     }
@@ -104,11 +108,13 @@ export function useGenie() {
     if (code === "PROFILE_INCOMPLETE") setNeedsProfile(true);
   }
 
-  async function sendMessage(message: string) {
+  /** onAnswer gets the text of a complete answer. */
+  async function sendMessage(message: string, onAnswer?: (text: string) => void) {
     const text = message.trim();
     if (!text || current.current.answering) return;
     setDraft("");
-    await answer("/api/genie/messages", { message: text }, text, true);
+    const reply = await answer("/api/genie/messages", { message: text }, text, true);
+    if (reply) onAnswer?.(reply);
   }
 
   async function confirm(question: Question) {

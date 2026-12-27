@@ -33,7 +33,7 @@ flowchart LR
 | `backend/app/api` | REST routes. They read the request and call one service |
 | `backend/app/mcp` | The MCP endpoint: tokens, tool descriptions, one error format |
 | `backend/app/services` | All ordering logic. REST and MCP call the same functions, so both follow the same rules |
-| `backend/app/guardrails` | Who may order what, the money limits, and what words such as "groundnut" mean |
+| `backend/app/guardrails` | Who may order what, the money limits, and what words such as "groundnut" or "doodh" mean |
 | `backend/app/agent` | Genie: the approval gate, the options, the chat with the model, spend limits |
 | `backend/app/models`, `backend/migrations` | The tables |
 | `backend/evals` | Runs the 40 dataset intents against the real Genie |
@@ -125,6 +125,8 @@ The server cannot know that a user said "under 300" if the assistant does not pa
 
 The model is not needed for a yes, a tap or a button. Those still work when the Claude API is down or the daily spend is used up.
 
+**Voice** is only another way to fill the message box. The browser turns speech into text, and the user presses Send. The server cannot tell the difference, so all rules stay the same.
+
 ## Choices and their price
 
 | Choice | Why | What it costs |
@@ -134,4 +136,5 @@ The model is not needed for a yes, a tap or a button. Those still work when the 
 | Our own tokens instead of Supabase Auth | The same token works for REST and MCP | A token cannot be ended before it expires |
 | Status worked out from the clock | No background jobs | It is a simulation, not a real kitchen |
 | Yes is a fixed list of words | Easy to test, and the model has no say in it | Genie sometimes asks once more than needed |
+| Speech is not sent by itself | The user sees what was heard before it counts | One more tap |
 | Straight-line distance for the delivery time | No map service | Real roads take longer |

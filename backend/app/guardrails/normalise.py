@@ -29,6 +29,7 @@ ALLERGENS = ("dairy", "egg", "gluten", "peanut", "shellfish", "soy", "tree_nut")
 
 # Everyday words for each allergen, without spaces and in the singular. Only words that always
 # mean this allergen. "Seafood" and "coconut" are not here: they include things we do not track.
+# The Hindi ones are in HINDI_WORDS below.
 ALLERGEN_WORDS = {
     "dairy": "butter buttermilk casein cheese cream curd dairy dairyproduct ghee lactose milk "
     "milkproduct paneer whey yoghurt yogurt",
@@ -41,8 +42,20 @@ ALLERGEN_WORDS = {
     "tree_nut": "almond brazilnut cashew cashewnut hazelnut macadamia pecan pistachio treenut "
     "walnut",
 }
+HINDI_WORDS = {
+    "dairy": "doodh dahi makkhan malai दूध दही मक्खन मलाई पनीर घी",
+    "egg": "anda ande अंडा अंडे",
+    "gluten": "gehu gehun गेहूं गेहूँ मैदा",
+    "peanut": "moongfali mungfali moongphali mungphali मूंगफली मूँगफली",
+    "shellfish": "jhinga jhinge झींगा झींगे",
+    "soy": "सोया",
+    "tree_nut": "kaju badam akhrot pista काजू बादाम अखरोट पिस्ता",
+}
 ALLERGEN_ALIASES = {
-    word: [allergen] for allergen, words in ALLERGEN_WORDS.items() for word in words.split()
+    word: [allergen]
+    for table in (ALLERGEN_WORDS, HINDI_WORDS)
+    for allergen, words in table.items()
+    for word in words.split()
 }
 ALLERGEN_ALIASES["nut"] = ["peanut", "tree_nut"]  # Could mean either kind, so block both.
 # What people say around the allergen: "allergic to nuts", "lactose intolerant", "gluten-free".

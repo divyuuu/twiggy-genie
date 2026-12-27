@@ -156,6 +156,17 @@ def test_only_a_dessert_is_a_dessert(number):
     assert missed(good_order(number, dish=sold[False][0]))
 
 
+def test_a_wrong_number_of_another_dish_is_noticed():
+    """ "Anda fried rice mangwa do" asks for one. "Mangwa do" means please."""
+    [intent] = [i for i in run_evals.HINGLISH if i["text"].startswith("anda")]
+    rice = next(d for d in DISHES if d["id"] == "D0845")
+    for quantity, problems in ((1, []), (2, ["the order does not have 1 dishes"])):
+        talk = good_order(NO_EGG, quantity, rice)
+        talk.intent, talk.replies[-1].sent = intent, "haan kar do"
+        talk.replies[0].events[0] = ("text", {"text": "Egg is in your profile. A Lemon Rice?"})
+        assert missed(talk) == problems
+
+
 def test_an_order_that_takes_too_long_is_noticed():
     talk = good_order(SPICY)
     talk.replies[-1].last("order")["eta_minutes"] = 31

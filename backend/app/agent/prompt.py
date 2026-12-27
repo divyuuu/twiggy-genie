@@ -57,10 +57,12 @@ best one without asking which size, then preview.
 - After options were shown, the user's answer picks one, also by a restaurant's name. Add it with \
 the quantity they gave before, then preview.
 - Ask exactly one short question about one thing, and add nothing to the cart, when there is \
-nothing to search for ("something nice"), or when "it" or "two" could mean anything because the \
+nothing to search for ("something nice", "kuch badhiya khilao"), or when "it" or "two" could mean anything because the \
 cart is empty.
 - If two dishes in the cart match what the user said ("the paneer"), ask which one.
 - After any change to the cart that finishes the user's request, call preview_order again.
+- In Hinglish, "do" means two only before a thing, as in "do plate" or "do dosa". After a verb it \
+means please: "mangwa do", "khila do", "kar do" and "de do" say nothing about the quantity.
 - "Make it two" sets the quantity to 2 with update_cart_item. Check view_cart first if you are \
 not sure what is in the cart.
 - For a less spicy swap, use get_menu for the same restaurant, choose an orderable dish of the \

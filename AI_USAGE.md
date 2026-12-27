@@ -82,3 +82,13 @@ Claude Code (Claude Opus 5.6) was used to:
 - **Write ARCHITECTURE.md** from the code.
 
 At one point Claude Code made the check for one request easier. The author's rule is that no pass condition may be loosened, so it was put back, and Genie was improved instead.
+
+## Hinglish and voice
+
+Claude Code (Claude Opus 5.6) was used to:
+
+- **Write 15 Hinglish requests and run them with the real model.** The automatic check passed all 30 conversations of the first round. Reading them showed that two were wrong: "mangwa do" means "please order", and Genie had offered two plates. The checker now looks at that number too.
+- **Teach our own code more Hindi words:** 6 ways to say yes, and words for allergens, such as "doodh" and "moongfali". Words for food that the data does not track, such as "machli" (fish), are still refused.
+- **Write the voice feature and 23 tests for it.** The words go into the message box and are not sent by themselves. The reason is safety: a misheard allergy cannot be undone by Genie, and a yes must follow the bill on the screen. One test makes sure that Genie stops reading before it listens, so it cannot hear itself say "yes".
+
+Voice was tested with a simulated microphone, not with real speech.

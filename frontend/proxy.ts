@@ -37,7 +37,7 @@ export function proxy(request: NextRequest) {
   response.headers.set("Referrer-Policy", "no-referrer");
   response.headers.set("X-Content-Type-Options", "nosniff");
   response.headers.set("X-Frame-Options", "DENY");
-  response.headers.set("Permissions-Policy", "geolocation=(self), camera=(), microphone=()");
+  response.headers.set("Permissions-Policy", "geolocation=(self), microphone=(self), camera=()");
   return response;
 }
 
