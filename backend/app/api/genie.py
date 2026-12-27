@@ -83,7 +83,7 @@ async def _start(
 
 
 def _address(request: Request) -> str:
-    """The visitor's address. On Render, Cloudflare sets this header and replaces a fake one."""
+    """The visitor's address. On Render, Cloudflare sets this header and refuses a fake one."""
     direct = request.client.host if request.client else "unknown"
     if settings.render_external_hostname:
         return request.headers.get("CF-Connecting-IP", direct)
